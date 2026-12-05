@@ -83,4 +83,10 @@ async fn live_fundamentals_for_record() {
     // Also record annual income statement for TSCO.L used by currency inference offline test
     let t6 = yfinance_rs::Ticker::new(&client, "TSCO.L");
     let _ = t6.income_stmt(None).await;
+
+    // GOOG's normalized income differs from its net income (investment gains), so its
+    // income statements show `NormalizedIncome` is mapped on its own.
+    let t7 = yfinance_rs::Ticker::new(&client, "GOOG");
+    let _ = t7.income_stmt(None).await;
+    let _ = t7.quarterly_income_stmt(None).await;
 }

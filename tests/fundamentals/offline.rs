@@ -2,9 +2,9 @@ use httpmock::Method::GET;
 use httpmock::MockServer;
 use paft::domain::ReportingPeriod;
 use paft::fundamentals::statements::{BalanceSheetRow, CashflowRow, IncomeStatementRow};
-use paft::money::{Currency, IsoCurrency, Money};
+use paft::money::{Currency, IsoCurrency, Money, QuantityAmount};
 use url::Url;
-use yfinance_rs::core::conversions::{i64_to_date, money_from_f64, money_to_f64};
+use yfinance_rs::core::conversions::{decimal_from_f64, i64_to_date, money_from_f64, money_to_f64};
 use yfinance_rs::{FundamentalsBuilder, Ticker, YfClient};
 
 fn fixture(endpoint: &str, symbol: &str) -> String {
@@ -128,7 +128,6 @@ async fn assert_offline_income_maps_net_income_from_continuing_operations(
         assert_eq!(row.basic_eps, None);
         assert_eq!(row.diluted_eps, None);
         assert_eq!(row.basic_average_shares, None);
-        assert_eq!(row.diluted_average_shares, None);
     }
 }
 
@@ -140,6 +139,86 @@ async fn offline_income_annual_maps_net_income_from_continuing_operations() {
 #[tokio::test]
 async fn offline_income_quarterly_maps_net_income_from_continuing_operations() {
     assert_offline_income_maps_net_income_from_continuing_operations("AAPL", true).await;
+}
+
+async fn assert_offline_income_maps_normalized_income_and_diluted_average_shares(
+    sym: &str,
+    quarterly: bool,
+) {
+    let prefix = if quarterly { "quarterly" } else { "annual" };
+    let body = fixture(&format!("timeseries_income_statement_{prefix}"), sym);
+    let expected_normalized = fixture_series_newest_first(&body, prefix, "NormalizedIncome");
+    let expected_shares =
+        fixture_quantity_series_newest_first(&body, prefix, "DilutedAverageShares");
+    assert!(
+        !expected_normalized.is_empty() && !expected_shares.is_empty(),
+        "fixture lacks {prefix}NormalizedIncome or {prefix}DilutedAverageShares; record with YF_RECORD=1 first"
+    );
+    // The fixture must tell normalized income apart from net income, or a mapping onto the
+    // wrong field would pass.
+    assert_ne!(
+        expected_normalized,
+        fixture_series_newest_first(&body, prefix, "NetIncome")
+    );
+
+    let server = MockServer::start();
+    let mock = server.mock(|when, then| {
+        when.method(GET)
+            .path(format!(
+                "/ws/fundamentals-timeseries/v1/finance/timeseries/{sym}"
+            ))
+            .query_param_includes("type", format!("{prefix}NormalizedIncome"))
+            .query_param_includes("type", format!("{prefix}DilutedAverageShares"))
+            .query_param("crumb", "crumb");
+        then.status(200)
+            .header("content-type", "application/json")
+            .body(&body);
+    });
+
+    let client = YfClient::builder()
+        .base_timeseries(
+            Url::parse(&format!(
+                "{}/ws/fundamentals-timeseries/v1/finance/timeseries/",
+                server.base_url()
+            ))
+            .unwrap(),
+        )
+        ._preauth("cookie", "crumb")
+        .build()
+        .unwrap();
+
+    let response = FundamentalsBuilder::new(&client, sym)
+        .income_statement_with_diagnostics(quarterly, None)
+        .await
+        .unwrap();
+
+    mock.assert();
+    assert!(
+        response.diagnostics.is_empty(),
+        "{:?}",
+        response.diagnostics
+    );
+    let rows: Vec<IncomeStatementRow> = response.data;
+    let actual_normalized: Vec<(ReportingPeriod, Money)> = rows
+        .iter()
+        .filter_map(|r| Some((r.period.clone(), r.normalized_net_income.clone()?)))
+        .collect();
+    assert_eq!(actual_normalized, expected_normalized);
+    let actual_shares: Vec<(ReportingPeriod, QuantityAmount)> = rows
+        .iter()
+        .filter_map(|r| Some((r.period.clone(), r.diluted_average_shares.clone()?)))
+        .collect();
+    assert_eq!(actual_shares, expected_shares);
+}
+
+#[tokio::test]
+async fn offline_income_annual_maps_normalized_income_and_diluted_average_shares() {
+    assert_offline_income_maps_normalized_income_and_diluted_average_shares("GOOG", false).await;
+}
+
+#[tokio::test]
+async fn offline_income_quarterly_maps_normalized_income_and_diluted_average_shares() {
+    assert_offline_income_maps_normalized_income_and_diluted_average_shares("GOOG", true).await;
 }
 
 /* ---------------- balance sheet (annual) ---------------- */
@@ -187,6 +266,38 @@ fn fixture_series_newest_first(
     prefix: &str,
     field: &str,
 ) -> Vec<(ReportingPeriod, Money)> {
+    fixture_points_newest_first(body, prefix, field)
+        .into_iter()
+        .map(|(period, value)| {
+            let money =
+                money_from_f64(value, Currency::Iso(IsoCurrency::USD)).expect("fixture value");
+            (period, money)
+        })
+        .collect()
+}
+
+/// Like [`fixture_series_newest_first`], for share counts.
+fn fixture_quantity_series_newest_first(
+    body: &str,
+    prefix: &str,
+    field: &str,
+) -> Vec<(ReportingPeriod, QuantityAmount)> {
+    fixture_points_newest_first(body, prefix, field)
+        .into_iter()
+        .map(|(period, value)| {
+            let decimal = decimal_from_f64(value).expect("fixture value");
+            let quantity =
+                QuantityAmount::from_decimal(decimal).expect("non-negative fixture value");
+            (period, quantity)
+        })
+        .collect()
+}
+
+fn fixture_points_newest_first(
+    body: &str,
+    prefix: &str,
+    field: &str,
+) -> Vec<(ReportingPeriod, f64)> {
     let key = format!("{prefix}{field}");
     let raw: serde_json::Value = serde_json::from_str(body).unwrap();
     let mut points: Vec<(i64, f64)> = raw["timeseries"]["result"]
@@ -206,9 +317,7 @@ fn fixture_series_newest_first(
         .map(|(ts, value)| {
             let period = ReportingPeriod::date(i64_to_date(ts).expect("fixture timestamp"))
                 .expect("fixture period");
-            let money =
-                money_from_f64(value, Currency::Iso(IsoCurrency::USD)).expect("fixture value");
-            (period, money)
+            (period, value)
         })
         .collect()
 }

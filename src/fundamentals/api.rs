@@ -21,7 +21,7 @@ use crate::{
 };
 use paft::domain::ReportingPeriod;
 use paft::fundamentals::profile::ShareCount;
-use paft::money::{Currency, Money};
+use paft::money::{Currency, Money, QuantityAmount};
 use url::Url;
 
 use super::fetch::{fetch_modules_body, parse_modules};
@@ -749,6 +749,59 @@ fn process_statement_u64_values<T>(
     Ok(())
 }
 
+fn process_statement_quantity_values<T>(
+    item: TimeseriesItem<'_, T>,
+    create_row: fn(ReportingPeriod) -> T,
+    assign_quantity: fn(&mut T, &str, Option<QuantityAmount>),
+) -> Result<(), YfError> {
+    let TimeseriesItem {
+        key,
+        values_json,
+        rows_map,
+        timestamps,
+        prefix,
+        ctx,
+        ..
+    } = item;
+
+    let Some(field) = key.strip_prefix(prefix) else {
+        return Ok(());
+    };
+
+    let Some(values) = parse_timeseries_values::<TimeseriesValueDecimal>(ctx, key, values_json)?
+    else {
+        return Ok(());
+    };
+
+    for (idx, timestamp) in timestamps.iter().enumerate() {
+        let row_key = format!("{field}@{timestamp}");
+        let Some(value) = reported_decimal_at(ctx, &values, idx, &row_key)? else {
+            continue;
+        };
+
+        let Some(row) = row_for_timestamp(ctx, rows_map, *timestamp, &row_key, create_row)? else {
+            continue;
+        };
+
+        let quantity = if let Ok(quantity) = QuantityAmount::from_decimal(value) {
+            Some(quantity)
+        } else {
+            ctx.omitted_present_field(
+                "timeseries.reportedValue",
+                Some(&row_key),
+                ProjectionIssue::ConversionFailed {
+                    target: "QuantityAmount",
+                },
+            )?;
+            None
+        };
+
+        assign_quantity(row, field, quantity);
+    }
+
+    Ok(())
+}
+
 const fn empty_income_statement_row(period: ReportingPeriod) -> IncomeStatementRow {
     IncomeStatementRow {
         period,
@@ -769,6 +822,7 @@ const fn empty_income_statement_row(period: ReportingPeriod) -> IncomeStatementR
         net_income_from_continuing_operations: None,
         net_income: None,
         net_income_common_stockholders: None,
+        normalized_net_income: None,
         basic_eps: None,
         diluted_eps: None,
         basic_average_shares: None,
@@ -785,10 +839,43 @@ fn assign_income_statement_money(row: &mut IncomeStatementRow, field: &str, mone
         "NetIncomeFromContinuingOperations" => {
             row.net_income_from_continuing_operations = money;
         }
+        "NormalizedIncome" => row.normalized_net_income = money,
         "InterestExpense" => row.interest_expense = money,
         "TaxProvision" => row.income_tax_expense = money,
         "DepreciationAndAmortization" => row.depreciation_and_amortization = money,
         _ => {}
+    }
+}
+
+fn assign_income_statement_quantity(
+    row: &mut IncomeStatementRow,
+    field: &str,
+    quantity: Option<QuantityAmount>,
+) {
+    if field == "DilutedAverageShares" {
+        row.diluted_average_shares = quantity;
+    }
+}
+
+fn process_income_statement_item(
+    item: TimeseriesItem<'_, IncomeStatementRow>,
+) -> Result<(), YfError> {
+    let Some(field) = item.key.strip_prefix(item.prefix) else {
+        return Ok(());
+    };
+
+    if field == "DilutedAverageShares" {
+        process_statement_quantity_values(
+            item,
+            empty_income_statement_row,
+            assign_income_statement_quantity,
+        )
+    } else {
+        process_statement_money_values(
+            item,
+            empty_income_statement_row,
+            assign_income_statement_money,
+        )
     }
 }
 
@@ -805,13 +892,26 @@ pub(super) async fn income_statement(
         "OperatingIncome",
         "NetIncome",
         "NetIncomeFromContinuingOperations",
+        "NormalizedIncome",
+        "InterestExpense",
+        "TaxProvision",
+        "DepreciationAndAmortization",
+        "DilutedAverageShares",
+    ];
+    let monetary_keys = [
+        "TotalRevenue",
+        "GrossProfit",
+        "OperatingIncome",
+        "NetIncome",
+        "NetIncomeFromContinuingOperations",
+        "NormalizedIncome",
         "InterestExpense",
         "TaxProvision",
         "DepreciationAndAmortization",
     ];
     let endpoint_name = "income_statement";
 
-    let result = fetch_timeseries_data(
+    fetch_timeseries_data(
         TimeseriesRequest {
             client,
             symbol,
@@ -819,20 +919,12 @@ pub(super) async fn income_statement(
             override_currency,
             options,
             keys: &keys,
-            monetary_keys: &keys,
+            monetary_keys: &monetary_keys,
             endpoint_name,
         },
-        |item| {
-            process_statement_money_values(
-                item,
-                empty_income_statement_row,
-                assign_income_statement_money,
-            )
-        },
+        process_income_statement_item,
     )
-    .await?;
-
-    Ok(result)
+    .await
 }
 
 const fn empty_balance_sheet_row(period: ReportingPeriod) -> BalanceSheetRow {
