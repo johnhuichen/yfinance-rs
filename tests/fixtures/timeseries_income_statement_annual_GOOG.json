@@ -3,6 +3,64 @@
     "error": null,
     "result": [
       {
+        "annualCostOfRevenue": [
+          {
+            "asOfDate": "2022-12-31",
+            "currencyCode": "USD",
+            "dataId": 20013,
+            "periodType": "12M",
+            "reportedValue": {
+              "fmt": "126.20B",
+              "raw": 126203000000.0
+            }
+          },
+          {
+            "asOfDate": "2023-12-31",
+            "currencyCode": "USD",
+            "dataId": 20013,
+            "periodType": "12M",
+            "reportedValue": {
+              "fmt": "133.33B",
+              "raw": 133332000000.0
+            }
+          },
+          {
+            "asOfDate": "2024-12-31",
+            "currencyCode": "USD",
+            "dataId": 20013,
+            "periodType": "12M",
+            "reportedValue": {
+              "fmt": "146.31B",
+              "raw": 146306000000.0
+            }
+          },
+          {
+            "asOfDate": "2025-12-31",
+            "currencyCode": "USD",
+            "dataId": 20013,
+            "periodType": "12M",
+            "reportedValue": {
+              "fmt": "162.53B",
+              "raw": 162535000000.0
+            }
+          }
+        ],
+        "meta": {
+          "symbol": [
+            "GOOG"
+          ],
+          "type": [
+            "annualCostOfRevenue"
+          ]
+        },
+        "timestamp": [
+          1672444800,
+          1703980800,
+          1735603200,
+          1767139200
+        ]
+      },
+      {
         "annualTotalRevenue": [
           {
             "asOfDate": "2022-12-31",
@@ -109,6 +167,64 @@
           ],
           "type": [
             "annualInterestExpense"
+          ]
+        },
+        "timestamp": [
+          1672444800,
+          1703980800,
+          1735603200,
+          1767139200
+        ]
+      },
+      {
+        "annualEBIT": [
+          {
+            "asOfDate": "2022-12-31",
+            "currencyCode": "USD",
+            "dataId": 20189,
+            "periodType": "12M",
+            "reportedValue": {
+              "fmt": "71.69B",
+              "raw": 71685000000.0
+            }
+          },
+          {
+            "asOfDate": "2023-12-31",
+            "currencyCode": "USD",
+            "dataId": 20189,
+            "periodType": "12M",
+            "reportedValue": {
+              "fmt": "86.03B",
+              "raw": 86025000000.0
+            }
+          },
+          {
+            "asOfDate": "2024-12-31",
+            "currencyCode": "USD",
+            "dataId": 20189,
+            "periodType": "12M",
+            "reportedValue": {
+              "fmt": "120.08B",
+              "raw": 120083000000.0
+            }
+          },
+          {
+            "asOfDate": "2025-12-31",
+            "currencyCode": "USD",
+            "dataId": 20189,
+            "periodType": "12M",
+            "reportedValue": {
+              "fmt": "159.56B",
+              "raw": 159562000000.0
+            }
+          }
+        ],
+        "meta": {
+          "symbol": [
+            "GOOG"
+          ],
+          "type": [
+            "annualEBIT"
           ]
         },
         "timestamp": [

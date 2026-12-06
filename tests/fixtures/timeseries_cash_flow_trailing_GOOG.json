@@ -44,6 +44,42 @@
             "GOOG"
           ],
           "type": [
+            "trailingRepurchaseOfCapitalStock"
+          ]
+        },
+        "timestamp": [
+          1751241600,
+          1790726400
+        ],
+        "trailingRepurchaseOfCapitalStock": [
+          {
+            "asOfDate": "2025-06-30",
+            "currencyCode": "USD",
+            "dataId": 26184,
+            "periodType": "TTM",
+            "reportedValue": {
+              "fmt": "-59.55B",
+              "raw": -59548000000.0
+            }
+          },
+          {
+            "asOfDate": "2026-09-30",
+            "currencyCode": "USD",
+            "dataId": 26184,
+            "periodType": "TTM",
+            "reportedValue": {
+              "fmt": "-5.90B",
+              "raw": -5899000000.0
+            }
+          }
+        ]
+      },
+      {
+        "meta": {
+          "symbol": [
+            "GOOG"
+          ],
+          "type": [
             "trailingCapitalExpenditure"
           ]
         },
@@ -116,6 +152,42 @@
             "GOOG"
           ],
           "type": [
+            "trailingStockBasedCompensation"
+          ]
+        },
+        "timestamp": [
+          1751241600,
+          1790726400
+        ],
+        "trailingStockBasedCompensation": [
+          {
+            "asOfDate": "2025-06-30",
+            "currencyCode": "USD",
+            "dataId": 26172,
+            "periodType": "TTM",
+            "reportedValue": {
+              "fmt": "23.17B",
+              "raw": 23170000000.0
+            }
+          },
+          {
+            "asOfDate": "2026-09-30",
+            "currencyCode": "USD",
+            "dataId": 26172,
+            "periodType": "TTM",
+            "reportedValue": {
+              "fmt": "30.41B",
+              "raw": 30409000000.0
+            }
+          }
+        ]
+      },
+      {
+        "meta": {
+          "symbol": [
+            "GOOG"
+          ],
+          "type": [
             "trailingCashDividendsPaid"
           ]
         },
@@ -178,6 +250,42 @@
             "reportedValue": {
               "fmt": "179.55B",
               "raw": 179551000000.0
+            }
+          }
+        ]
+      },
+      {
+        "meta": {
+          "symbol": [
+            "GOOG"
+          ],
+          "type": [
+            "trailingChangeInWorkingCapital"
+          ]
+        },
+        "timestamp": [
+          1751241600,
+          1790726400
+        ],
+        "trailingChangeInWorkingCapital": [
+          {
+            "asOfDate": "2025-06-30",
+            "currencyCode": "USD",
+            "dataId": 26053,
+            "periodType": "TTM",
+            "reportedValue": {
+              "fmt": "-8.54B",
+              "raw": -8545000000.0
+            }
+          },
+          {
+            "asOfDate": "2026-09-30",
+            "currencyCode": "USD",
+            "dataId": 26053,
+            "periodType": "TTM",
+            "reportedValue": {
+              "fmt": "-25.82B",
+              "raw": -25823000000.0
             }
           }
         ]

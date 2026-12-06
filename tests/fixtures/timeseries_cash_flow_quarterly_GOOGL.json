@@ -8,6 +8,75 @@
             "GOOGL"
           ],
           "type": [
+            "quarterlyStockBasedCompensation"
+          ]
+        },
+        "quarterlyStockBasedCompensation": [
+          {
+            "asOfDate": "2025-09-30",
+            "currencyCode": "USD",
+            "dataId": 26172,
+            "periodType": "3M",
+            "reportedValue": {
+              "fmt": "6.37B",
+              "raw": 6368000000.0
+            }
+          },
+          {
+            "asOfDate": "2025-12-31",
+            "currencyCode": "USD",
+            "dataId": 26172,
+            "periodType": "3M",
+            "reportedValue": {
+              "fmt": "7.07B",
+              "raw": 7071000000.0
+            }
+          },
+          {
+            "asOfDate": "2026-03-31",
+            "currencyCode": "USD",
+            "dataId": 26172,
+            "periodType": "3M",
+            "reportedValue": {
+              "fmt": "6.75B",
+              "raw": 6751000000.0
+            }
+          },
+          {
+            "asOfDate": "2026-06-30",
+            "currencyCode": "USD",
+            "dataId": 26172,
+            "periodType": "3M",
+            "reportedValue": {
+              "fmt": "7.96B",
+              "raw": 7957000000.0
+            }
+          },
+          {
+            "asOfDate": "2026-09-30",
+            "currencyCode": "USD",
+            "dataId": 26172,
+            "periodType": "3M",
+            "reportedValue": {
+              "fmt": "8.63B",
+              "raw": 8630000000.0
+            }
+          }
+        ],
+        "timestamp": [
+          1759190400,
+          1767139200,
+          1774915200,
+          1782777600,
+          1790726400
+        ]
+      },
+      {
+        "meta": {
+          "symbol": [
+            "GOOGL"
+          ],
+          "type": [
             "quarterlyNetIncome"
           ]
         },
@@ -405,6 +474,144 @@
             "reportedValue": {
               "fmt": "42.29B",
               "raw": 42290000000.0
+            }
+          }
+        ],
+        "timestamp": [
+          1759190400,
+          1767139200,
+          1774915200,
+          1782777600,
+          1790726400
+        ]
+      },
+      {
+        "meta": {
+          "symbol": [
+            "GOOGL"
+          ],
+          "type": [
+            "quarterlyChangeInWorkingCapital"
+          ]
+        },
+        "quarterlyChangeInWorkingCapital": [
+          {
+            "asOfDate": "2025-09-30",
+            "currencyCode": "USD",
+            "dataId": 26053,
+            "periodType": "3M",
+            "reportedValue": {
+              "fmt": "3.78B",
+              "raw": 3783000000.0
+            }
+          },
+          {
+            "asOfDate": "2025-12-31",
+            "currencyCode": "USD",
+            "dataId": 26053,
+            "periodType": "3M",
+            "reportedValue": {
+              "fmt": "4.71B",
+              "raw": 4707000000.0
+            }
+          },
+          {
+            "asOfDate": "2026-03-31",
+            "currencyCode": "USD",
+            "dataId": 26053,
+            "periodType": "3M",
+            "reportedValue": {
+              "fmt": "-1.40B",
+              "raw": -1402000000.0
+            }
+          },
+          {
+            "asOfDate": "2026-06-30",
+            "currencyCode": "USD",
+            "dataId": 26053,
+            "periodType": "3M",
+            "reportedValue": {
+              "fmt": "-11.70B",
+              "raw": -11700000000.0
+            }
+          },
+          {
+            "asOfDate": "2026-09-30",
+            "currencyCode": "USD",
+            "dataId": 26053,
+            "periodType": "3M",
+            "reportedValue": {
+              "fmt": "-17.43B",
+              "raw": -17428000000.0
+            }
+          }
+        ],
+        "timestamp": [
+          1759190400,
+          1767139200,
+          1774915200,
+          1782777600,
+          1790726400
+        ]
+      },
+      {
+        "meta": {
+          "symbol": [
+            "GOOGL"
+          ],
+          "type": [
+            "quarterlyRepurchaseOfCapitalStock"
+          ]
+        },
+        "quarterlyRepurchaseOfCapitalStock": [
+          {
+            "asOfDate": "2025-09-30",
+            "currencyCode": "USD",
+            "dataId": 26184,
+            "periodType": "3M",
+            "reportedValue": {
+              "fmt": "-11.50B",
+              "raw": -11504000000.0
+            }
+          },
+          {
+            "asOfDate": "2025-12-31",
+            "currencyCode": "USD",
+            "dataId": 26184,
+            "periodType": "3M",
+            "reportedValue": {
+              "fmt": "-5.50B",
+              "raw": -5499000000.0
+            }
+          },
+          {
+            "asOfDate": "2026-03-31",
+            "currencyCode": "USD",
+            "dataId": 26184,
+            "periodType": "3M",
+            "reportedValue": {
+              "fmt": "0.00",
+              "raw": 0.0
+            }
+          },
+          {
+            "asOfDate": "2026-06-30",
+            "currencyCode": "USD",
+            "dataId": 26184,
+            "periodType": "3M",
+            "reportedValue": {
+              "fmt": "0.00",
+              "raw": 0.0
+            }
+          },
+          {
+            "asOfDate": "2026-09-30",
+            "currencyCode": "USD",
+            "dataId": 26184,
+            "periodType": "3M",
+            "reportedValue": {
+              "fmt": "0.00",
+              "raw": 0.0
             }
           }
         ],

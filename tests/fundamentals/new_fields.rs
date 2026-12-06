@@ -426,7 +426,7 @@ async fn statement_values_without_reported_raw_do_not_create_rows() {
             .query_param("symbol", symbol)
             .query_param(
                 "type",
-                "annualTotalRevenue,annualGrossProfit,annualOperatingIncome,annualNetIncome,annualNetIncomeFromContinuingOperations,annualNormalizedIncome,annualInterestExpense,annualTaxProvision,annualDepreciationAndAmortization,annualDilutedAverageShares",
+                "annualTotalRevenue,annualCostOfRevenue,annualGrossProfit,annualOperatingIncome,annualEBIT,annualNetIncome,annualNetIncomeFromContinuingOperations,annualNormalizedIncome,annualInterestExpense,annualTaxProvision,annualDepreciationAndAmortization,annualDilutedAverageShares",
             )
             .query_param("crumb", "crumb")
             .query_param_exists("period1")
@@ -454,7 +454,7 @@ async fn statement_values_without_reported_raw_do_not_create_rows() {
             .query_param("symbol", symbol)
             .query_param(
                 "type",
-                "annualTotalAssets,annualTotalLiabilitiesNetMinorityInterest,annualStockholdersEquity,annualCashAndCashEquivalents,annualLongTermDebt,annualCurrentDebt,annualOrdinarySharesNumber,annualCurrentAssets,annualCurrentLiabilities,annualAccountsReceivable,annualInventory,annualAccountsPayable,annualNetPPE,annualGoodwill,annualOtherIntangibleAssets",
+                "annualTotalAssets,annualTotalLiabilitiesNetMinorityInterest,annualStockholdersEquity,annualCashAndCashEquivalents,annualLongTermDebt,annualCurrentDebt,annualTotalDebt,annualCashCashEquivalentsAndShortTermInvestments,annualOrdinarySharesNumber,annualCurrentAssets,annualCurrentLiabilities,annualAccountsReceivable,annualInventory,annualAccountsPayable,annualNetPPE,annualGoodwill,annualOtherIntangibleAssets",
             )
             .query_param("crumb", "crumb")
             .query_param_exists("period1")
@@ -482,7 +482,7 @@ async fn statement_values_without_reported_raw_do_not_create_rows() {
             .query_param("symbol", symbol)
             .query_param(
                 "type",
-                "annualOperatingCashFlow,annualCapitalExpenditure,annualFreeCashFlow,annualNetIncome,annualDepreciationAndAmortization,annualCashDividendsPaid",
+                "annualOperatingCashFlow,annualCapitalExpenditure,annualFreeCashFlow,annualNetIncome,annualDepreciationAndAmortization,annualCashDividendsPaid,annualStockBasedCompensation,annualRepurchaseOfCapitalStock,annualChangeInWorkingCapital",
             )
             .query_param("crumb", "crumb")
             .query_param_exists("period1")
