@@ -11,8 +11,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - Balance sheets now fill `current_debt` from Yahoo's `CurrentDebt` series.
 - Income statements now fill `net_income_from_continuing_operations` from
   Yahoo's `NetIncomeFromContinuingOperations` series.
+- Income statements now fill `normalized_net_income` from Yahoo's
+  `NormalizedIncome` series and `diluted_average_shares` from Yahoo's
+  `DilutedAverageShares` series.
 - Cash flow statements now fill `cash_dividends_paid` from Yahoo's
   `CashDividendsPaid` series.
+- `Ticker::ttm_income_stmt()` and `Ticker::ttm_cashflow()` return Yahoo's
+  trailing-twelve-month row (the `trailing` timeseries prefix) for the latest
+  trailing period, or `None` when Yahoo has no trailing data.
 - The other statement fields added in the `paft` fork stay `None`.
 
 ### Changed

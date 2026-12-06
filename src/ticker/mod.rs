@@ -24,7 +24,9 @@ use crate::{
     news::NewsBuilder,
 };
 use crate::{
-    analysis::AnalysisBuilder, fundamentals::FundamentalsBuilder, history::HistoryBuilder,
+    analysis::AnalysisBuilder,
+    fundamentals::{FundamentalsBuilder, StatementPeriod},
+    history::HistoryBuilder,
 };
 use chrono::{DateTime, Utc};
 use paft::fundamentals::analysis::{
@@ -918,6 +920,24 @@ impl Ticker {
             .await
     }
 
+    /// Fetches Yahoo's trailing-twelve-month income statement.
+    ///
+    /// Returns the row for the latest trailing period, whose `period` is that period's end
+    /// date, or `None` when Yahoo has no trailing data.
+    ///
+    /// # Errors
+    ///
+    /// This method will return an error if the request fails or the response cannot be parsed.
+    pub async fn ttm_income_stmt(&self) -> Result<Option<IncomeStatementRow>, YfError> {
+        let rows = self
+            .fundamentals_builder()
+            .income_statement_for_period_with_diagnostics(StatementPeriod::Trailing, None)
+            .await?
+            .into_data();
+        // Rows come newest first.
+        Ok(rows.into_iter().next())
+    }
+
     /// Fetches the annual balance sheet.
     ///
     /// Provide `Some(currency)` to override the auto-resolved reporting currency for this call;
@@ -1060,6 +1080,24 @@ impl Ticker {
         self.fundamentals_builder()
             .cashflow_with_diagnostics(true, override_currency)
             .await
+    }
+
+    /// Fetches Yahoo's trailing-twelve-month cash flow statement.
+    ///
+    /// Returns the row for the latest trailing period, whose `period` is that period's end
+    /// date, or `None` when Yahoo has no trailing data.
+    ///
+    /// # Errors
+    ///
+    /// This method will return an error if the request fails or the response cannot be parsed.
+    pub async fn ttm_cashflow(&self) -> Result<Option<CashflowRow>, YfError> {
+        let rows = self
+            .fundamentals_builder()
+            .cashflow_for_period_with_diagnostics(StatementPeriod::Trailing, None)
+            .await?
+            .into_data();
+        // Rows come newest first.
+        Ok(rows.into_iter().next())
     }
 
     /// Fetches earnings history and estimates.

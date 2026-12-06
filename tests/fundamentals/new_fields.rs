@@ -1,9 +1,9 @@
 use httpmock::Method::GET;
 use httpmock::MockServer;
-use paft::money::{Currency, IsoCurrency, Money};
+use paft::money::{Currency, IsoCurrency, Money, QuantityAmount};
 use url::Url;
 use yfinance_rs::core::conversions::money_from_f64;
-use yfinance_rs::{FundamentalsBuilder, Ticker, YfClient};
+use yfinance_rs::{FundamentalsBuilder, ProjectionIssue, Ticker, YfClient, YfWarning};
 
 fn date_from_ts(timestamp: i64) -> chrono::NaiveDate {
     chrono::DateTime::from_timestamp(timestamp, 0)
@@ -208,6 +208,132 @@ async fn income_statement_new_fields_are_mapped_to_paft_names() {
     );
 }
 
+fn mock_income_timeseries<'a>(
+    server: &'a MockServer,
+    symbol: &str,
+    body: &str,
+) -> httpmock::Mock<'a> {
+    let body = body.to_string();
+    server.mock(|when, then| {
+        when.method(GET)
+            .path(format!(
+                "/ws/fundamentals-timeseries/v1/finance/timeseries/{symbol}"
+            ))
+            .query_param_exists("type");
+        then.status(200)
+            .header("content-type", "application/json")
+            .body(body);
+    })
+}
+
+fn timeseries_client(server: &MockServer) -> YfClient {
+    YfClient::builder()
+        .base_timeseries(
+            Url::parse(&format!(
+                "{}/ws/fundamentals-timeseries/v1/finance/timeseries/",
+                server.base_url()
+            ))
+            .unwrap(),
+        )
+        ._preauth("cookie", "crumb")
+        .build()
+        .unwrap()
+}
+
+fn gbp_i64(value: i64) -> Money {
+    Money::new(paft::Decimal::from(value), Currency::Iso(IsoCurrency::GBP))
+        .expect("known-good GBP literal")
+}
+
+// Yahoo tags share counts with a `currencyCode`. Here the shares come first and say USD while
+// every amount says GBP, so the statement currency is GBP only if shares are not currency evidence.
+#[tokio::test]
+async fn income_statement_diluted_average_shares_currency_tag_does_not_set_statement_currency() {
+    let server = MockServer::start();
+    let symbol = "SHARESUSD";
+    let body = r#"{
+      "timeseries": {
+        "result": [
+          {"meta": {}, "timestamp": [1727654400], "annualDilutedAverageShares": [{"currencyCode": "USD", "reportedValue": {"raw": 1500000.5}}]},
+          {"meta": {}, "timestamp": [1727654400], "annualNormalizedIncome": [{"currencyCode": "GBP", "reportedValue": {"raw": 900}}]},
+          {"meta": {}, "timestamp": [1727654400], "annualNetIncome": [{"currencyCode": "GBP", "reportedValue": {"raw": 1000}}]}
+        ],
+        "error": null
+      }
+    }"#;
+    let mock = mock_income_timeseries(&server, symbol, body);
+
+    let response = FundamentalsBuilder::new(&timeseries_client(&server), symbol)
+        .income_statement_with_diagnostics(false, None)
+        .await
+        .unwrap();
+
+    mock.assert();
+    assert!(response.diagnostics.is_empty());
+    let row = response
+        .data
+        .first()
+        .expect("statement row should be present");
+    assert_eq!(row.normalized_net_income, Some(gbp_i64(900)));
+    assert_eq!(row.net_income, Some(gbp_i64(1000)));
+    assert_eq!(
+        row.diluted_average_shares,
+        Some(QuantityAmount::from_decimal(paft::Decimal::new(15_000_005, 1)).unwrap())
+    );
+}
+
+#[tokio::test]
+async fn income_statement_omits_negative_diluted_average_shares_with_diagnostic() {
+    let server = MockServer::start();
+    let symbol = "NEGSHARES";
+    let body = r#"{
+      "timeseries": {
+        "result": [
+          {"meta": {}, "timestamp": [1696032000, 1727654400], "annualDilutedAverageShares": [
+            {"currencyCode": "USD", "reportedValue": {"raw": -5}},
+            {"currencyCode": "USD", "reportedValue": {"raw": 2000}}
+          ]},
+          {"meta": {}, "timestamp": [1696032000, 1727654400], "annualNormalizedIncome": [
+            {"currencyCode": "USD", "reportedValue": {"raw": 700}},
+            {"currencyCode": "USD", "reportedValue": {"raw": 800}}
+          ]}
+        ],
+        "error": null
+      }
+    }"#;
+    let mock = mock_income_timeseries(&server, symbol, body);
+
+    let response = FundamentalsBuilder::new(&timeseries_client(&server), symbol)
+        .income_statement_with_diagnostics(false, None)
+        .await
+        .unwrap();
+
+    mock.assert();
+    assert_eq!(response.diagnostics.warnings.len(), 1);
+    assert!(matches!(
+        response.diagnostics.warnings.first(),
+        Some(YfWarning::OmittedPresentField {
+            path: "timeseries.reportedValue",
+            key: Some(key),
+            reason: ProjectionIssue::ConversionFailed { target: "QuantityAmount" },
+            ..
+        }) if key == "DilutedAverageShares@1696032000"
+    ));
+
+    let row_with_normalized_income = |amount: i64| {
+        response
+            .data
+            .iter()
+            .find(|row| row.normalized_net_income == Some(usd_i64(amount)))
+            .expect("row with this normalized income should be present")
+    };
+    assert_eq!(row_with_normalized_income(700).diluted_average_shares, None);
+    assert_eq!(
+        row_with_normalized_income(800).diluted_average_shares,
+        Some(QuantityAmount::from_decimal(paft::Decimal::from(2000)).unwrap())
+    );
+}
+
 #[tokio::test]
 async fn income_statement_preserves_large_integer_statement_values() {
     let server = MockServer::start();
@@ -300,7 +426,7 @@ async fn statement_values_without_reported_raw_do_not_create_rows() {
             .query_param("symbol", symbol)
             .query_param(
                 "type",
-                "annualTotalRevenue,annualGrossProfit,annualOperatingIncome,annualNetIncome,annualNetIncomeFromContinuingOperations,annualInterestExpense,annualTaxProvision,annualDepreciationAndAmortization",
+                "annualTotalRevenue,annualGrossProfit,annualOperatingIncome,annualNetIncome,annualNetIncomeFromContinuingOperations,annualNormalizedIncome,annualInterestExpense,annualTaxProvision,annualDepreciationAndAmortization,annualDilutedAverageShares",
             )
             .query_param("crumb", "crumb")
             .query_param_exists("period1")

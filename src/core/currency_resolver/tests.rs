@@ -231,7 +231,11 @@ async fn override_currency_without_metadata_is_invalid_params() {
     let err = client
         .resolve_reporting_currency_unit(
             "TEST",
-            Some(Currency::try_from_str("NO_METADATA").expect("canonical custom currency")),
+            Some(
+                "NO_METADATA"
+                    .parse::<Currency>()
+                    .expect("canonical custom currency"),
+            ),
             ReportingCurrencyEvidence::FinancialCurrency(None),
             &test_options(),
         )

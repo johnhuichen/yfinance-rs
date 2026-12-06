@@ -257,7 +257,5 @@ pub use paft::market::quote::QuoteUpdate;
 pub use paft::market::responses::download::{DownloadEntry, DownloadResponse};
 pub use paft::market::responses::history::Ohlc;
 pub use paft::market::responses::search::{SearchResponse, SearchResult};
-pub use paft::money::{
-    Currency, IsoCurrency, MonetaryAmount, Money, Price, PriceAmount, QuantityAmount,
-};
+pub use paft::money::{Currency, IsoCurrency, Money, Price, PriceAmount, QuantityAmount};
 pub use paft::{Decimal, NonNegativeDecimal, Ratio};

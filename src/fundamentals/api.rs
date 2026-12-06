@@ -21,13 +21,13 @@ use crate::{
 };
 use paft::domain::ReportingPeriod;
 use paft::fundamentals::profile::ShareCount;
-use paft::money::{Currency, Money};
+use paft::money::{Currency, Money, QuantityAmount};
 use url::Url;
 
 use super::fetch::{fetch_modules_body, parse_modules};
 use super::{
     BalanceSheetRow, CashflowRow, Earnings, EarningsQuarter, EarningsQuarterEps, EarningsYear,
-    IncomeStatementRow,
+    IncomeStatementRow, StatementPeriod,
 };
 
 const SECONDS_PER_DAY: i64 = 24 * 60 * 60;
@@ -123,7 +123,7 @@ struct TimeseriesValueU64 {
 struct TimeseriesRequest<'a> {
     client: &'a YfClient,
     symbol: &'a str,
-    quarterly: bool,
+    period: StatementPeriod,
     override_currency: Option<Currency>,
     options: &'a CallOptions,
     keys: &'a [&'static str],
@@ -154,7 +154,7 @@ where
     let TimeseriesRequest {
         client,
         symbol,
-        quarterly,
+        period,
         override_currency,
         options,
         keys,
@@ -165,7 +165,7 @@ where
 
     let mut ctx = ProjectionContext::new(endpoint_name, options.data_quality());
     let has_currency_override = override_currency.is_some();
-    let prefix = if quarterly { "quarterly" } else { "annual" };
+    let prefix = period.prefix();
     let url = timeseries_url(client, &symbol, prefix, keys)?;
     let body = fetch_timeseries_body(client, &symbol, endpoint_name, prefix, url, options).await?;
 
@@ -749,6 +749,59 @@ fn process_statement_u64_values<T>(
     Ok(())
 }
 
+fn process_statement_quantity_values<T>(
+    item: TimeseriesItem<'_, T>,
+    create_row: fn(ReportingPeriod) -> T,
+    assign_quantity: fn(&mut T, &str, Option<QuantityAmount>),
+) -> Result<(), YfError> {
+    let TimeseriesItem {
+        key,
+        values_json,
+        rows_map,
+        timestamps,
+        prefix,
+        ctx,
+        ..
+    } = item;
+
+    let Some(field) = key.strip_prefix(prefix) else {
+        return Ok(());
+    };
+
+    let Some(values) = parse_timeseries_values::<TimeseriesValueDecimal>(ctx, key, values_json)?
+    else {
+        return Ok(());
+    };
+
+    for (idx, timestamp) in timestamps.iter().enumerate() {
+        let row_key = format!("{field}@{timestamp}");
+        let Some(value) = reported_decimal_at(ctx, &values, idx, &row_key)? else {
+            continue;
+        };
+
+        let Some(row) = row_for_timestamp(ctx, rows_map, *timestamp, &row_key, create_row)? else {
+            continue;
+        };
+
+        let quantity = if let Ok(quantity) = QuantityAmount::from_decimal(value) {
+            Some(quantity)
+        } else {
+            ctx.omitted_present_field(
+                "timeseries.reportedValue",
+                Some(&row_key),
+                ProjectionIssue::ConversionFailed {
+                    target: "QuantityAmount",
+                },
+            )?;
+            None
+        };
+
+        assign_quantity(row, field, quantity);
+    }
+
+    Ok(())
+}
+
 const fn empty_income_statement_row(period: ReportingPeriod) -> IncomeStatementRow {
     IncomeStatementRow {
         period,
@@ -769,6 +822,7 @@ const fn empty_income_statement_row(period: ReportingPeriod) -> IncomeStatementR
         net_income_from_continuing_operations: None,
         net_income: None,
         net_income_common_stockholders: None,
+        normalized_net_income: None,
         basic_eps: None,
         diluted_eps: None,
         basic_average_shares: None,
@@ -785,6 +839,7 @@ fn assign_income_statement_money(row: &mut IncomeStatementRow, field: &str, mone
         "NetIncomeFromContinuingOperations" => {
             row.net_income_from_continuing_operations = money;
         }
+        "NormalizedIncome" => row.normalized_net_income = money,
         "InterestExpense" => row.interest_expense = money,
         "TaxProvision" => row.income_tax_expense = money,
         "DepreciationAndAmortization" => row.depreciation_and_amortization = money,
@@ -792,10 +847,42 @@ fn assign_income_statement_money(row: &mut IncomeStatementRow, field: &str, mone
     }
 }
 
+fn assign_income_statement_quantity(
+    row: &mut IncomeStatementRow,
+    field: &str,
+    quantity: Option<QuantityAmount>,
+) {
+    if field == "DilutedAverageShares" {
+        row.diluted_average_shares = quantity;
+    }
+}
+
+fn process_income_statement_item(
+    item: TimeseriesItem<'_, IncomeStatementRow>,
+) -> Result<(), YfError> {
+    let Some(field) = item.key.strip_prefix(item.prefix) else {
+        return Ok(());
+    };
+
+    if field == "DilutedAverageShares" {
+        process_statement_quantity_values(
+            item,
+            empty_income_statement_row,
+            assign_income_statement_quantity,
+        )
+    } else {
+        process_statement_money_values(
+            item,
+            empty_income_statement_row,
+            assign_income_statement_money,
+        )
+    }
+}
+
 pub(super) async fn income_statement(
     client: &YfClient,
     symbol: &str,
-    quarterly: bool,
+    period: StatementPeriod,
     override_currency: Option<Currency>,
     options: &CallOptions,
 ) -> Result<YfResponse<Vec<IncomeStatementRow>>, YfError> {
@@ -805,34 +892,39 @@ pub(super) async fn income_statement(
         "OperatingIncome",
         "NetIncome",
         "NetIncomeFromContinuingOperations",
+        "NormalizedIncome",
+        "InterestExpense",
+        "TaxProvision",
+        "DepreciationAndAmortization",
+        "DilutedAverageShares",
+    ];
+    let monetary_keys = [
+        "TotalRevenue",
+        "GrossProfit",
+        "OperatingIncome",
+        "NetIncome",
+        "NetIncomeFromContinuingOperations",
+        "NormalizedIncome",
         "InterestExpense",
         "TaxProvision",
         "DepreciationAndAmortization",
     ];
     let endpoint_name = "income_statement";
 
-    let result = fetch_timeseries_data(
+    fetch_timeseries_data(
         TimeseriesRequest {
             client,
             symbol,
-            quarterly,
+            period,
             override_currency,
             options,
             keys: &keys,
-            monetary_keys: &keys,
+            monetary_keys: &monetary_keys,
             endpoint_name,
         },
-        |item| {
-            process_statement_money_values(
-                item,
-                empty_income_statement_row,
-                assign_income_statement_money,
-            )
-        },
+        process_income_statement_item,
     )
-    .await?;
-
-    Ok(result)
+    .await
 }
 
 const fn empty_balance_sheet_row(period: ReportingPeriod) -> BalanceSheetRow {
@@ -907,7 +999,7 @@ fn process_balance_sheet_item(item: TimeseriesItem<'_, BalanceSheetRow>) -> Resu
 pub(super) async fn balance_sheet(
     client: &YfClient,
     symbol: &str,
-    quarterly: bool,
+    period: StatementPeriod,
     override_currency: Option<Currency>,
     options: &CallOptions,
 ) -> Result<YfResponse<Vec<BalanceSheetRow>>, YfError> {
@@ -950,7 +1042,7 @@ pub(super) async fn balance_sheet(
         TimeseriesRequest {
             client,
             symbol,
-            quarterly,
+            period,
             override_currency,
             options,
             keys: &keys,
@@ -997,7 +1089,7 @@ fn assign_cashflow_money(row: &mut CashflowRow, field: &str, money: Option<Money
 pub(super) async fn cashflow(
     client: &YfClient,
     symbol: &str,
-    quarterly: bool,
+    period: StatementPeriod,
     override_currency: Option<Currency>,
     options: &CallOptions,
 ) -> Result<YfResponse<Vec<CashflowRow>>, YfError> {
@@ -1015,7 +1107,7 @@ pub(super) async fn cashflow(
         TimeseriesRequest {
             client,
             symbol,
-            quarterly,
+            period,
             override_currency,
             options,
             keys: &keys,
@@ -1038,7 +1130,7 @@ pub(super) async fn cashflow(
             )
         {
             // In timeseries API, capex is negative for cash outflow.
-            if let Ok(free_cash_flow) = ocf.try_add(&capex) {
+            if let Ok(free_cash_flow) = &ocf + &capex {
                 let key = row.period.to_string();
                 ctx.repaired_data(
                     "cash_flow",
