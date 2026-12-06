@@ -12,19 +12,7 @@ fn date_from_ts(timestamp: i64) -> chrono::NaiveDate {
 }
 
 fn make_ticker(server: &MockServer, symbol: &str) -> Ticker {
-    let client = YfClient::builder()
-        .base_timeseries(
-            Url::parse(&format!(
-                "{}/ws/fundamentals-timeseries/v1/finance/timeseries/",
-                server.base_url()
-            ))
-            .unwrap(),
-        )
-        ._preauth("cookie", "crumb")
-        .build()
-        .unwrap();
-
-    Ticker::new(&client, symbol)
+    Ticker::new(&timeseries_client(server), symbol)
 }
 
 fn usd(value: f64) -> Money {
@@ -140,19 +128,7 @@ async fn income_statement_skips_metadata_only_timeseries_items_losslessly() {
             .body(body);
     });
 
-    let client = YfClient::builder()
-        .base_timeseries(
-            Url::parse(&format!(
-                "{}/ws/fundamentals-timeseries/v1/finance/timeseries/",
-                server.base_url()
-            ))
-            .unwrap(),
-        )
-        ._preauth("cookie", "crumb")
-        .build()
-        .unwrap();
-
-    let response = FundamentalsBuilder::new(&client, symbol)
+    let response = FundamentalsBuilder::new(&timeseries_client(&server), symbol)
         .income_statement_with_diagnostics(false, Some(Currency::Iso(IsoCurrency::USD)))
         .await
         .unwrap();

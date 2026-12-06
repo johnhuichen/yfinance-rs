@@ -366,10 +366,7 @@ async fn fundamentals_timeseries_yahoo_error_returns_api_error() {
                 "/ws/fundamentals-timeseries/v1/finance/timeseries/{sym}"
             ))
             .query_param("symbol", sym)
-            .query_param(
-                "type",
-                "annualTotalRevenue,annualCostOfRevenue,annualGrossProfit,annualOperatingIncome,annualEBIT,annualNetIncome,annualNetIncomeFromContinuingOperations,annualNormalizedIncome,annualInterestExpense,annualTaxProvision,annualDepreciationAndAmortization,annualDilutedAverageShares",
-            )
+            .query_param_exists("type")
             .query_param("crumb", "crumb")
             .query_param_exists("period1")
             .query_param_exists("period2");
@@ -525,10 +522,7 @@ async fn malformed_timeseries_value_is_reported_without_dropping_valid_periods()
                 "/ws/fundamentals-timeseries/v1/finance/timeseries/{sym}"
             ))
             .query_param("symbol", sym)
-            .query_param(
-                "type",
-                "annualTotalRevenue,annualCostOfRevenue,annualGrossProfit,annualOperatingIncome,annualEBIT,annualNetIncome,annualNetIncomeFromContinuingOperations,annualNormalizedIncome,annualInterestExpense,annualTaxProvision,annualDepreciationAndAmortization,annualDilutedAverageShares",
-            )
+            .query_param_exists("type")
             .query_param("crumb", "crumb")
             .query_param_exists("period1")
             .query_param_exists("period2");

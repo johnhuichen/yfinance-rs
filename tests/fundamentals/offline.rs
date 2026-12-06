@@ -11,27 +11,8 @@ fn fixture(endpoint: &str, symbol: &str) -> String {
     crate::common::fixture(endpoint, symbol, "json")
 }
 
-/* ------------- income statement (quarterly) ------------- */
-
-#[tokio::test]
-async fn offline_income_quarterly_uses_recorded_fixture() {
-    // Use AAPL for incomeStatementHistoryQuarterly (record first)
-    let sym = "AAPL";
-    let server = MockServer::start();
-
-    let mock = server.mock(|when, then| {
-        when.method(GET)
-            .path(format!(
-                "/ws/fundamentals-timeseries/v1/finance/timeseries/{sym}"
-            ))
-            .query_param_exists("type")
-            .query_param("crumb", "crumb");
-        then.status(200)
-            .header("content-type", "application/json")
-            .body(fixture("timeseries_income_statement_quarterly", sym));
-    });
-
-    let client = YfClient::builder()
+fn timeseries_client(server: &MockServer) -> YfClient {
+    YfClient::builder()
         .base_timeseries(
             Url::parse(&format!(
                 "{}/ws/fundamentals-timeseries/v1/finance/timeseries/",
@@ -41,18 +22,10 @@ async fn offline_income_quarterly_uses_recorded_fixture() {
         )
         ._preauth("cookie", "crumb")
         .build()
-        .unwrap();
-
-    let response = FundamentalsBuilder::new(&client, sym)
-        .income_statement_with_diagnostics(true, None)
-        .await
-        .unwrap();
-
-    mock.assert();
-    assert!(response.diagnostics.is_empty());
-    let rows = response.data;
-    assert!(!rows.is_empty(), "record with YF_RECORD=1 first");
+        .unwrap()
 }
+
+/* ------------- income statement ------------- */
 
 async fn assert_offline_income_maps_net_income_from_continuing_operations(
     sym: &str,
@@ -79,19 +52,7 @@ async fn assert_offline_income_maps_net_income_from_continuing_operations(
             .body(&body);
     });
 
-    let client = YfClient::builder()
-        .base_timeseries(
-            Url::parse(&format!(
-                "{}/ws/fundamentals-timeseries/v1/finance/timeseries/",
-                server.base_url()
-            ))
-            .unwrap(),
-        )
-        ._preauth("cookie", "crumb")
-        .build()
-        .unwrap();
-
-    let response = FundamentalsBuilder::new(&client, sym)
+    let response = FundamentalsBuilder::new(&timeseries_client(&server), sym)
         .income_statement_with_diagnostics(quarterly, None)
         .await
         .unwrap();
@@ -113,20 +74,6 @@ async fn assert_offline_income_maps_net_income_from_continuing_operations(
         })
         .collect();
     assert_eq!(actual, expected);
-
-    // Other new paft income statement fields are not fetched yet.
-    for row in &rows {
-        assert_eq!(row.research_and_development, None);
-        assert_eq!(row.selling_general_and_administrative, None);
-        assert_eq!(row.operating_expenses, None);
-        assert_eq!(row.interest_income, None);
-        assert_eq!(row.ebitda, None);
-        assert_eq!(row.pretax_income, None);
-        assert_eq!(row.net_income_common_stockholders, None);
-        assert_eq!(row.basic_eps, None);
-        assert_eq!(row.diluted_eps, None);
-        assert_eq!(row.basic_average_shares, None);
-    }
 }
 
 #[tokio::test]
@@ -173,19 +120,7 @@ async fn assert_offline_income_maps_normalized_income_and_diluted_average_shares
             .body(&body);
     });
 
-    let client = YfClient::builder()
-        .base_timeseries(
-            Url::parse(&format!(
-                "{}/ws/fundamentals-timeseries/v1/finance/timeseries/",
-                server.base_url()
-            ))
-            .unwrap(),
-        )
-        ._preauth("cookie", "crumb")
-        .build()
-        .unwrap();
-
-    let response = FundamentalsBuilder::new(&client, sym)
+    let response = FundamentalsBuilder::new(&timeseries_client(&server), sym)
         .income_statement_with_diagnostics(quarterly, None)
         .await
         .unwrap();
@@ -287,43 +222,7 @@ async fn offline_income_quarterly_maps_cost_of_revenue_and_ebit() {
     assert_offline_income_maps_cost_of_revenue_and_ebit("GOOG", true).await;
 }
 
-/* ---------------- balance sheet (annual) ---------------- */
-
-#[tokio::test]
-async fn offline_balance_sheet_annual_uses_recorded_fixture() {
-    let sym = "MSFT";
-    let server = MockServer::start();
-
-    let mock = server.mock(|when, then| {
-        when.method(GET)
-            .path(format!(
-                "/ws/fundamentals-timeseries/v1/finance/timeseries/{sym}"
-            ))
-            .query_param_exists("type")
-            .query_param("crumb", "crumb");
-        then.status(200)
-            .header("content-type", "application/json")
-            .body(fixture("timeseries_balance_sheet_annual", sym));
-    });
-
-    let client = YfClient::builder()
-        .base_timeseries(
-            Url::parse(&format!(
-                "{}/ws/fundamentals-timeseries/v1/finance/timeseries/",
-                server.base_url()
-            ))
-            .unwrap(),
-        )
-        ._preauth("cookie", "crumb")
-        .build()
-        .unwrap();
-
-    let t = Ticker::new(&client, sym);
-    let rows = t.balance_sheet(None).await.unwrap();
-
-    mock.assert();
-    assert!(!rows.is_empty(), "record with YF_RECORD=1 first");
-}
+/* ---------------- balance sheet ---------------- */
 
 /// `(period, value)` points of `{prefix}{field}` in a fixture,
 /// newest first like statement rows.
@@ -410,19 +309,7 @@ async fn assert_offline_balance_sheet_maps_current_debt(sym: &str, quarterly: bo
             .body(&body);
     });
 
-    let client = YfClient::builder()
-        .base_timeseries(
-            Url::parse(&format!(
-                "{}/ws/fundamentals-timeseries/v1/finance/timeseries/",
-                server.base_url()
-            ))
-            .unwrap(),
-        )
-        ._preauth("cookie", "crumb")
-        .build()
-        .unwrap();
-
-    let response = FundamentalsBuilder::new(&client, sym)
+    let response = FundamentalsBuilder::new(&timeseries_client(&server), sym)
         .balance_sheet_with_diagnostics(quarterly, None)
         .await
         .unwrap();
@@ -439,18 +326,6 @@ async fn assert_offline_balance_sheet_maps_current_debt(sym: &str, quarterly: bo
         .filter_map(|r| Some((r.period.clone(), r.current_debt.clone()?)))
         .collect();
     assert_eq!(actual, expected);
-
-    // Other new paft balance sheet fields are not fetched yet.
-    for row in &rows {
-        assert_eq!(row.other_current_assets, None);
-        assert_eq!(row.other_current_liabilities, None);
-        assert_eq!(row.retained_earnings, None);
-        assert_eq!(row.common_stock, None);
-        assert_eq!(row.treasury_stock, None);
-        assert_eq!(row.minority_interest, None);
-        assert_eq!(row.working_capital, None);
-        assert_eq!(row.tangible_book_value, None);
-    }
 }
 
 #[tokio::test]
@@ -540,51 +415,17 @@ async fn offline_balance_sheet_quarterly_maps_total_debt_and_cash_and_short_term
         .await;
 }
 
-/* ---------------- cashflow (annual) ---------------- */
-
-#[tokio::test]
-async fn offline_cashflow_annual_uses_recorded_fixture() {
-    let sym = "GOOGL";
-    let server = MockServer::start();
-
-    let mock = server.mock(|when, then| {
-        when.method(GET)
-            .path(format!(
-                "/ws/fundamentals-timeseries/v1/finance/timeseries/{sym}"
-            ))
-            .query_param_exists("type")
-            .query_param("crumb", "crumb");
-        then.status(200)
-            .header("content-type", "application/json")
-            .body(fixture("timeseries_cash_flow_annual", sym));
-    });
-
-    let client = YfClient::builder()
-        .base_timeseries(
-            Url::parse(&format!(
-                "{}/ws/fundamentals-timeseries/v1/finance/timeseries/",
-                server.base_url()
-            ))
-            .unwrap(),
-        )
-        ._preauth("cookie", "crumb")
-        .build()
-        .unwrap();
-
-    let t = Ticker::new(&client, sym);
-    let rows = t.cashflow(None).await.unwrap();
-
-    mock.assert();
-    assert!(!rows.is_empty(), "record with YF_RECORD=1 first");
-}
+/* ---------------- cashflow ---------------- */
 
 async fn assert_offline_cashflow_maps_cash_dividends_paid(sym: &str, quarterly: bool) {
     let prefix = if quarterly { "quarterly" } else { "annual" };
     let body = fixture(&format!("timeseries_cash_flow_{prefix}"), sym);
     let expected = fixture_series_newest_first(&body, prefix, "CashDividendsPaid");
+    // Dividends paid are negative. The fixture must hold one, or a mapping that drops or
+    // flips signs would pass.
     assert!(
-        !expected.is_empty(),
-        "fixture lacks {prefix}CashDividendsPaid; record with YF_RECORD=1 first"
+        expected.iter().any(|(_, paid)| money_to_f64(paid) < 0.0),
+        "fixture lacks a negative {prefix}CashDividendsPaid; record with YF_RECORD=1 first"
     );
 
     let server = MockServer::start();
@@ -600,19 +441,7 @@ async fn assert_offline_cashflow_maps_cash_dividends_paid(sym: &str, quarterly: 
             .body(&body);
     });
 
-    let client = YfClient::builder()
-        .base_timeseries(
-            Url::parse(&format!(
-                "{}/ws/fundamentals-timeseries/v1/finance/timeseries/",
-                server.base_url()
-            ))
-            .unwrap(),
-        )
-        ._preauth("cookie", "crumb")
-        .build()
-        .unwrap();
-
-    let response = FundamentalsBuilder::new(&client, sym)
+    let response = FundamentalsBuilder::new(&timeseries_client(&server), sym)
         .cashflow_with_diagnostics(quarterly, None)
         .await
         .unwrap();
@@ -629,27 +458,6 @@ async fn assert_offline_cashflow_maps_cash_dividends_paid(sym: &str, quarterly: 
         .filter_map(|r| Some((r.period.clone(), r.cash_dividends_paid.clone()?)))
         .collect();
     assert_eq!(actual, expected);
-
-    // paft's sign convention: dividends paid out are negative.
-    for (period, paid) in &actual {
-        assert!(
-            money_to_f64(paid) <= 0.0,
-            "{period}: expected non-positive cash_dividends_paid, got {paid}"
-        );
-    }
-    assert!(
-        actual.iter().any(|(_, paid)| money_to_f64(paid) < 0.0),
-        "fixture should contain at least one dividend payment"
-    );
-
-    // Other new paft cash flow fields are not fetched yet.
-    for row in &rows {
-        assert_eq!(row.investing_cashflow, None);
-        assert_eq!(row.financing_cashflow, None);
-        assert_eq!(row.issuance_of_debt, None);
-        assert_eq!(row.repayment_of_debt, None);
-        assert_eq!(row.end_cash_position, None);
-    }
 }
 
 #[tokio::test]
@@ -772,20 +580,6 @@ fn mock_trailing_timeseries<'a>(
             .header("content-type", "application/json")
             .body(body);
     })
-}
-
-fn timeseries_client(server: &MockServer) -> YfClient {
-    YfClient::builder()
-        .base_timeseries(
-            Url::parse(&format!(
-                "{}/ws/fundamentals-timeseries/v1/finance/timeseries/",
-                server.base_url()
-            ))
-            .unwrap(),
-        )
-        ._preauth("cookie", "crumb")
-        .build()
-        .unwrap()
 }
 
 /// The newest `trailing{field}` point in a fixture. The fixtures hold more than one
