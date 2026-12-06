@@ -12,7 +12,7 @@ use paft::domain::{AssetKind, Exchange, MarketState, ReportingPeriod};
 use paft::fundamentals::analysis::{RecommendationAction, RecommendationGrade};
 use paft::fundamentals::holders::{InsiderPosition, TransactionType};
 use paft::fundamentals::profile::FundKind;
-use paft::money::{Currency, MonetaryAmount, Money, Price, PriceAmount, QuantityAmount};
+use paft::money::{Currency, Money, Price, PriceAmount, QuantityAmount};
 use rust_decimal::prelude::ToPrimitive;
 use std::{fmt::Display, str::FromStr};
 
@@ -159,12 +159,6 @@ impl DecimalValue for Price {
     }
 }
 
-impl DecimalValue for MonetaryAmount {
-    fn decimal_amount(&self) -> Decimal {
-        self.amount()
-    }
-}
-
 impl DecimalValue for PriceAmount {
     fn decimal_amount(&self) -> Decimal {
         *self.as_decimal()
@@ -188,16 +182,6 @@ impl CurrencyValue for Money {
 }
 
 impl CurrencyValue for Price {
-    fn amount(&self) -> Decimal {
-        self.amount()
-    }
-
-    fn currency(&self) -> &Currency {
-        self.currency()
-    }
-}
-
-impl CurrencyValue for MonetaryAmount {
     fn amount(&self) -> Decimal {
         self.amount()
     }
