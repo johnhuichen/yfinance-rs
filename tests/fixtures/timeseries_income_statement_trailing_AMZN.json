@@ -1,0 +1,488 @@
+{
+  "timeseries": {
+    "error": null,
+    "result": [
+      {
+        "meta": {
+          "symbol": [
+            "AMZN"
+          ],
+          "type": [
+            "trailingTotalRevenue"
+          ]
+        },
+        "timestamp": [
+          1751241600,
+          1790726400
+        ],
+        "trailingTotalRevenue": [
+          {
+            "asOfDate": "2025-06-30",
+            "currencyCode": "USD",
+            "dataId": 20100,
+            "periodType": "TTM",
+            "reportedValue": {
+              "fmt": "670.04B",
+              "raw": 670038000000.0
+            }
+          },
+          {
+            "asOfDate": "2026-09-30",
+            "currencyCode": "USD",
+            "dataId": 20100,
+            "periodType": "TTM",
+            "reportedValue": {
+              "fmt": "797.46B",
+              "raw": 797455000000.0
+            }
+          }
+        ]
+      },
+      {
+        "meta": {
+          "symbol": [
+            "AMZN"
+          ],
+          "type": [
+            "trailingInterestExpense"
+          ]
+        },
+        "timestamp": [
+          1751241600,
+          1790726400
+        ],
+        "trailingInterestExpense": [
+          {
+            "asOfDate": "2025-06-30",
+            "currencyCode": "USD",
+            "dataId": 20057,
+            "periodType": "TTM",
+            "reportedValue": {
+              "fmt": "2.23B",
+              "raw": 2230000000.0
+            }
+          },
+          {
+            "asOfDate": "2026-09-30",
+            "currencyCode": "USD",
+            "dataId": 20057,
+            "periodType": "TTM",
+            "reportedValue": {
+              "fmt": "4.48B",
+              "raw": 4484000000.0
+            }
+          }
+        ]
+      },
+      {
+        "meta": {
+          "symbol": [
+            "AMZN"
+          ],
+          "type": [
+            "trailingDilutedAverageShares"
+          ]
+        },
+        "timestamp": [
+          1696032000,
+          1703980800,
+          1711843200,
+          1719705600,
+          1727654400,
+          1735603200,
+          1743379200,
+          1751241600,
+          1759190400,
+          1767139200,
+          1774915200,
+          1782777600,
+          1790726400
+        ],
+        "trailingDilutedAverageShares": [
+          {
+            "asOfDate": "2023-09-30",
+            "currencyCode": "USD",
+            "dataId": 29011,
+            "periodType": "TTM",
+            "reportedValue": {
+              "fmt": "10.39B",
+              "raw": 10394500000.0
+            }
+          },
+          {
+            "asOfDate": "2023-12-31",
+            "currencyCode": "USD",
+            "dataId": 29011,
+            "periodType": "TTM",
+            "reportedValue": {
+              "fmt": "10.49B",
+              "raw": 10492000000.0
+            }
+          },
+          {
+            "asOfDate": "2024-03-31",
+            "currencyCode": "USD",
+            "dataId": 29011,
+            "periodType": "TTM",
+            "reportedValue": {
+              "fmt": "10.57B",
+              "raw": 10572750000.0
+            }
+          },
+          {
+            "asOfDate": "2024-06-30",
+            "currencyCode": "USD",
+            "dataId": 29011,
+            "periodType": "TTM",
+            "reportedValue": {
+              "fmt": "10.64B",
+              "raw": 10637500000.0
+            }
+          },
+          {
+            "asOfDate": "2024-09-30",
+            "currencyCode": "USD",
+            "dataId": 29011,
+            "periodType": "TTM",
+            "reportedValue": {
+              "fmt": "10.68B",
+              "raw": 10681750000.0
+            }
+          },
+          {
+            "asOfDate": "2024-12-31",
+            "currencyCode": "USD",
+            "dataId": 29011,
+            "periodType": "TTM",
+            "reportedValue": {
+              "fmt": "10.72B",
+              "raw": 10721000000.0
+            }
+          },
+          {
+            "asOfDate": "2025-03-31",
+            "currencyCode": "USD",
+            "dataId": 29011,
+            "periodType": "TTM",
+            "reportedValue": {
+              "fmt": "10.75B",
+              "raw": 10751750000.0
+            }
+          },
+          {
+            "asOfDate": "2025-06-30",
+            "currencyCode": "USD",
+            "dataId": 29011,
+            "periodType": "TTM",
+            "reportedValue": {
+              "fmt": "10.78B",
+              "raw": 10776500000.0
+            }
+          },
+          {
+            "asOfDate": "2025-09-30",
+            "currencyCode": "USD",
+            "dataId": 29011,
+            "periodType": "TTM",
+            "reportedValue": {
+              "fmt": "10.80B",
+              "raw": 10803500000.0
+            }
+          },
+          {
+            "asOfDate": "2025-12-31",
+            "currencyCode": "USD",
+            "dataId": 29011,
+            "periodType": "TTM",
+            "reportedValue": {
+              "fmt": "10.83B",
+              "raw": 10827000000.0
+            }
+          },
+          {
+            "asOfDate": "2026-03-31",
+            "currencyCode": "USD",
+            "dataId": 29011,
+            "periodType": "TTM",
+            "reportedValue": {
+              "fmt": "10.85B",
+              "raw": 10847250000.0
+            }
+          },
+          {
+            "asOfDate": "2026-06-30",
+            "currencyCode": "USD",
+            "dataId": 29011,
+            "periodType": "TTM",
+            "reportedValue": {
+              "fmt": "10.87B",
+              "raw": 10871500000.0
+            }
+          },
+          {
+            "asOfDate": "2026-09-30",
+            "currencyCode": "USD",
+            "dataId": 29011,
+            "periodType": "TTM",
+            "reportedValue": {
+              "fmt": "10.89B",
+              "raw": 10893000000.0
+            }
+          }
+        ]
+      },
+      {
+        "meta": {
+          "symbol": [
+            "AMZN"
+          ],
+          "type": [
+            "trailingNetIncome"
+          ]
+        },
+        "timestamp": [
+          1751241600,
+          1790726400
+        ],
+        "trailingNetIncome": [
+          {
+            "asOfDate": "2025-06-30",
+            "currencyCode": "USD",
+            "dataId": 20091,
+            "periodType": "TTM",
+            "reportedValue": {
+              "fmt": "70.62B",
+              "raw": 70623000000.0
+            }
+          },
+          {
+            "asOfDate": "2026-09-30",
+            "currencyCode": "USD",
+            "dataId": 20091,
+            "periodType": "TTM",
+            "reportedValue": {
+              "fmt": "134.78B",
+              "raw": 134779000000.0
+            }
+          }
+        ]
+      },
+      {
+        "meta": {
+          "symbol": [
+            "AMZN"
+          ],
+          "type": [
+            "trailingDepreciationAndAmortization"
+          ]
+        },
+        "timestamp": [
+          1751241600,
+          1790726400
+        ],
+        "trailingDepreciationAndAmortization": [
+          {
+            "asOfDate": "2025-06-30",
+            "currencyCode": "USD",
+            "dataId": 26060,
+            "periodType": "TTM",
+            "reportedValue": {
+              "fmt": "58.56B",
+              "raw": 58562000000.0
+            }
+          },
+          {
+            "asOfDate": "2026-09-30",
+            "currencyCode": "USD",
+            "dataId": 26060,
+            "periodType": "TTM",
+            "reportedValue": {
+              "fmt": "79.35B",
+              "raw": 79353000000.0
+            }
+          }
+        ]
+      },
+      {
+        "meta": {
+          "symbol": [
+            "AMZN"
+          ],
+          "type": [
+            "trailingNormalizedIncome"
+          ]
+        },
+        "timestamp": [
+          1751241600,
+          1790726400
+        ],
+        "trailingNormalizedIncome": [
+          {
+            "asOfDate": "2025-06-30",
+            "currencyCode": "USD",
+            "dataId": 20316,
+            "periodType": "TTM",
+            "reportedValue": {
+              "fmt": "66.82B",
+              "raw": 66820813366.77842
+            }
+          },
+          {
+            "asOfDate": "2026-09-30",
+            "currencyCode": "USD",
+            "dataId": 20316,
+            "periodType": "TTM",
+            "reportedValue": {
+              "fmt": "80.66B",
+              "raw": 80655348979.41608
+            }
+          }
+        ]
+      },
+      {
+        "meta": {
+          "symbol": [
+            "AMZN"
+          ],
+          "type": [
+            "trailingTaxProvision"
+          ]
+        },
+        "timestamp": [
+          1751241600,
+          1790726400
+        ],
+        "trailingTaxProvision": [
+          {
+            "asOfDate": "2025-06-30",
+            "currencyCode": "USD",
+            "dataId": 20145,
+            "periodType": "TTM",
+            "reportedValue": {
+              "fmt": "12.26B",
+              "raw": 12262000000.0
+            }
+          },
+          {
+            "asOfDate": "2026-09-30",
+            "currencyCode": "USD",
+            "dataId": 20145,
+            "periodType": "TTM",
+            "reportedValue": {
+              "fmt": "38.88B",
+              "raw": 38885000000.0
+            }
+          }
+        ]
+      },
+      {
+        "meta": {
+          "symbol": [
+            "AMZN"
+          ],
+          "type": [
+            "trailingGrossProfit"
+          ]
+        },
+        "timestamp": [
+          1751241600,
+          1790726400
+        ],
+        "trailingGrossProfit": [
+          {
+            "asOfDate": "2025-06-30",
+            "currencyCode": "USD",
+            "dataId": 20046,
+            "periodType": "TTM",
+            "reportedValue": {
+              "fmt": "332.38B",
+              "raw": 332383000000.0
+            }
+          },
+          {
+            "asOfDate": "2026-09-30",
+            "currencyCode": "USD",
+            "dataId": 20046,
+            "periodType": "TTM",
+            "reportedValue": {
+              "fmt": "409.68B",
+              "raw": 409682000000.0
+            }
+          }
+        ]
+      },
+      {
+        "meta": {
+          "symbol": [
+            "AMZN"
+          ],
+          "type": [
+            "trailingOperatingIncome"
+          ]
+        },
+        "timestamp": [
+          1751241600,
+          1790726400
+        ],
+        "trailingOperatingIncome": [
+          {
+            "asOfDate": "2025-06-30",
+            "currencyCode": "USD",
+            "dataId": 20109,
+            "periodType": "TTM",
+            "reportedValue": {
+              "fmt": "76.19B",
+              "raw": 76190000000.0
+            }
+          },
+          {
+            "asOfDate": "2026-09-30",
+            "currencyCode": "USD",
+            "dataId": 20109,
+            "periodType": "TTM",
+            "reportedValue": {
+              "fmt": "104.37B",
+              "raw": 104366000000.0
+            }
+          }
+        ]
+      },
+      {
+        "meta": {
+          "symbol": [
+            "AMZN"
+          ],
+          "type": [
+            "trailingNetIncomeFromContinuingOperations"
+          ]
+        },
+        "timestamp": [
+          1751241600,
+          1790726400
+        ],
+        "trailingNetIncomeFromContinuingOperations": [
+          {
+            "asOfDate": "2025-06-30",
+            "currencyCode": "USD",
+            "dataId": 26080,
+            "periodType": "TTM",
+            "reportedValue": {
+              "fmt": "70.62B",
+              "raw": 70623000000.0
+            }
+          },
+          {
+            "asOfDate": "2026-09-30",
+            "currencyCode": "USD",
+            "dataId": 26080,
+            "periodType": "TTM",
+            "reportedValue": {
+              "fmt": "134.78B",
+              "raw": 134779000000.0
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

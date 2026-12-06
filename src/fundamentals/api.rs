@@ -27,7 +27,7 @@ use url::Url;
 use super::fetch::{fetch_modules_body, parse_modules};
 use super::{
     BalanceSheetRow, CashflowRow, Earnings, EarningsQuarter, EarningsQuarterEps, EarningsYear,
-    IncomeStatementRow,
+    IncomeStatementRow, StatementPeriod,
 };
 
 const SECONDS_PER_DAY: i64 = 24 * 60 * 60;
@@ -123,7 +123,7 @@ struct TimeseriesValueU64 {
 struct TimeseriesRequest<'a> {
     client: &'a YfClient,
     symbol: &'a str,
-    quarterly: bool,
+    period: StatementPeriod,
     override_currency: Option<Currency>,
     options: &'a CallOptions,
     keys: &'a [&'static str],
@@ -154,7 +154,7 @@ where
     let TimeseriesRequest {
         client,
         symbol,
-        quarterly,
+        period,
         override_currency,
         options,
         keys,
@@ -165,7 +165,7 @@ where
 
     let mut ctx = ProjectionContext::new(endpoint_name, options.data_quality());
     let has_currency_override = override_currency.is_some();
-    let prefix = if quarterly { "quarterly" } else { "annual" };
+    let prefix = period.prefix();
     let url = timeseries_url(client, &symbol, prefix, keys)?;
     let body = fetch_timeseries_body(client, &symbol, endpoint_name, prefix, url, options).await?;
 
@@ -882,7 +882,7 @@ fn process_income_statement_item(
 pub(super) async fn income_statement(
     client: &YfClient,
     symbol: &str,
-    quarterly: bool,
+    period: StatementPeriod,
     override_currency: Option<Currency>,
     options: &CallOptions,
 ) -> Result<YfResponse<Vec<IncomeStatementRow>>, YfError> {
@@ -915,7 +915,7 @@ pub(super) async fn income_statement(
         TimeseriesRequest {
             client,
             symbol,
-            quarterly,
+            period,
             override_currency,
             options,
             keys: &keys,
@@ -999,7 +999,7 @@ fn process_balance_sheet_item(item: TimeseriesItem<'_, BalanceSheetRow>) -> Resu
 pub(super) async fn balance_sheet(
     client: &YfClient,
     symbol: &str,
-    quarterly: bool,
+    period: StatementPeriod,
     override_currency: Option<Currency>,
     options: &CallOptions,
 ) -> Result<YfResponse<Vec<BalanceSheetRow>>, YfError> {
@@ -1042,7 +1042,7 @@ pub(super) async fn balance_sheet(
         TimeseriesRequest {
             client,
             symbol,
-            quarterly,
+            period,
             override_currency,
             options,
             keys: &keys,
@@ -1089,7 +1089,7 @@ fn assign_cashflow_money(row: &mut CashflowRow, field: &str, money: Option<Money
 pub(super) async fn cashflow(
     client: &YfClient,
     symbol: &str,
-    quarterly: bool,
+    period: StatementPeriod,
     override_currency: Option<Currency>,
     options: &CallOptions,
 ) -> Result<YfResponse<Vec<CashflowRow>>, YfError> {
@@ -1107,7 +1107,7 @@ pub(super) async fn cashflow(
         TimeseriesRequest {
             client,
             symbol,
-            quarterly,
+            period,
             override_currency,
             options,
             keys: &keys,

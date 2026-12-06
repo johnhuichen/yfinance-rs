@@ -13,6 +13,33 @@ use crate::core::{CallOptions, DataQuality, YfClient, YfError, YfResponse};
 use chrono::{DateTime, Utc};
 use paft::money::Currency;
 
+/// The reporting period of a statement timeseries, named after Yahoo's key prefix.
+#[derive(Clone, Copy)]
+pub(crate) enum StatementPeriod {
+    Annual,
+    Quarterly,
+    /// Trailing twelve months, as computed by Yahoo.
+    Trailing,
+}
+
+impl StatementPeriod {
+    const fn from_quarterly(quarterly: bool) -> Self {
+        if quarterly {
+            Self::Quarterly
+        } else {
+            Self::Annual
+        }
+    }
+
+    const fn prefix(self) -> &'static str {
+        match self {
+            Self::Annual => "annual",
+            Self::Quarterly => "quarterly",
+            Self::Trailing => "trailing",
+        }
+    }
+}
+
 /// A builder for fetching fundamental financial data (statements, earnings, etc.).
 pub struct FundamentalsBuilder {
     client: YfClient,
@@ -62,10 +89,22 @@ impl FundamentalsBuilder {
         quarterly: bool,
         override_currency: Option<Currency>,
     ) -> Result<YfResponse<Vec<IncomeStatementRow>>, YfError> {
+        self.income_statement_for_period_with_diagnostics(
+            StatementPeriod::from_quarterly(quarterly),
+            override_currency,
+        )
+        .await
+    }
+
+    pub(crate) async fn income_statement_for_period_with_diagnostics(
+        &self,
+        period: StatementPeriod,
+        override_currency: Option<Currency>,
+    ) -> Result<YfResponse<Vec<IncomeStatementRow>>, YfError> {
         api::income_statement(
             &self.client,
             &self.symbol,
-            quarterly,
+            period,
             override_currency,
             &self.options,
         )
@@ -105,7 +144,7 @@ impl FundamentalsBuilder {
         api::balance_sheet(
             &self.client,
             &self.symbol,
-            quarterly,
+            StatementPeriod::from_quarterly(quarterly),
             override_currency,
             &self.options,
         )
@@ -142,10 +181,22 @@ impl FundamentalsBuilder {
         quarterly: bool,
         override_currency: Option<Currency>,
     ) -> Result<YfResponse<Vec<CashflowRow>>, YfError> {
+        self.cashflow_for_period_with_diagnostics(
+            StatementPeriod::from_quarterly(quarterly),
+            override_currency,
+        )
+        .await
+    }
+
+    pub(crate) async fn cashflow_for_period_with_diagnostics(
+        &self,
+        period: StatementPeriod,
+        override_currency: Option<Currency>,
+    ) -> Result<YfResponse<Vec<CashflowRow>>, YfError> {
         api::cashflow(
             &self.client,
             &self.symbol,
-            quarterly,
+            period,
             override_currency,
             &self.options,
         )

@@ -16,6 +16,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   `DilutedAverageShares` series.
 - Cash flow statements now fill `cash_dividends_paid` from Yahoo's
   `CashDividendsPaid` series.
+- `Ticker::ttm_income_stmt()` and `Ticker::ttm_cashflow()` return Yahoo's
+  trailing-twelve-month row (the `trailing` timeseries prefix) for the latest
+  trailing period, or `None` when Yahoo has no trailing data.
 - The other statement fields added in the `paft` fork stay `None`.
 
 ### Changed

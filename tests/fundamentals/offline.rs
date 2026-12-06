@@ -524,6 +524,122 @@ async fn offline_cashflow_quarterly_maps_cash_dividends_paid() {
     assert_offline_cashflow_maps_cash_dividends_paid("GOOGL", true).await;
 }
 
+/* ---------------- trailing twelve months ---------------- */
+
+fn mock_trailing_timeseries<'a>(
+    server: &'a MockServer,
+    sym: &str,
+    field: &str,
+    body: &str,
+) -> httpmock::Mock<'a> {
+    server.mock(|when, then| {
+        when.method(GET)
+            .path(format!(
+                "/ws/fundamentals-timeseries/v1/finance/timeseries/{sym}"
+            ))
+            .query_param_includes("type", format!("trailing{field}"))
+            .query_param("crumb", "crumb");
+        then.status(200)
+            .header("content-type", "application/json")
+            .body(body);
+    })
+}
+
+fn timeseries_client(server: &MockServer) -> YfClient {
+    YfClient::builder()
+        .base_timeseries(
+            Url::parse(&format!(
+                "{}/ws/fundamentals-timeseries/v1/finance/timeseries/",
+                server.base_url()
+            ))
+            .unwrap(),
+        )
+        ._preauth("cookie", "crumb")
+        .build()
+        .unwrap()
+}
+
+/// The newest `trailing{field}` point in a fixture. The fixtures hold more than one
+/// trailing period, so a row from an older period would not match.
+fn latest_trailing_point(body: &str, field: &str) -> (ReportingPeriod, Money) {
+    let points = fixture_series_newest_first(body, "trailing", field);
+    assert!(
+        points.len() > 1,
+        "fixture should hold several trailing{field} periods; record with YF_RECORD=1 first"
+    );
+    points.into_iter().next().unwrap()
+}
+
+async fn assert_offline_ttm_income_is_latest_trailing_row(sym: &str) {
+    let body = fixture("timeseries_income_statement_trailing", sym);
+    let (period, normalized) = latest_trailing_point(&body, "NormalizedIncome");
+    let (revenue_period, revenue) = latest_trailing_point(&body, "TotalRevenue");
+    assert_eq!(revenue_period, period);
+
+    let server = MockServer::start();
+    let mock = mock_trailing_timeseries(&server, sym, "NormalizedIncome", &body);
+
+    let row = Ticker::new(&timeseries_client(&server), sym)
+        .ttm_income_stmt()
+        .await
+        .unwrap()
+        .expect("trailing row");
+
+    mock.assert();
+    assert_eq!(row.period, period);
+    assert_eq!(row.normalized_net_income, Some(normalized));
+    assert_eq!(row.total_revenue, Some(revenue));
+}
+
+#[tokio::test]
+async fn offline_ttm_income_is_latest_trailing_row() {
+    assert_offline_ttm_income_is_latest_trailing_row("GOOG").await;
+}
+
+#[tokio::test]
+async fn offline_ttm_income_covers_a_quarter_missing_from_quarterly_data() {
+    // AMZN's quarterly data has no 2026-06-30 quarter; Yahoo's trailing row still exists.
+    assert_offline_ttm_income_is_latest_trailing_row("AMZN").await;
+}
+
+#[tokio::test]
+async fn offline_ttm_cashflow_is_latest_trailing_row() {
+    let sym = "GOOG";
+    let body = fixture("timeseries_cash_flow_trailing", sym);
+    let (period, free_cash_flow) = latest_trailing_point(&body, "FreeCashFlow");
+    let (ocf_period, operating_cashflow) = latest_trailing_point(&body, "OperatingCashFlow");
+    assert_eq!(ocf_period, period);
+
+    let server = MockServer::start();
+    let mock = mock_trailing_timeseries(&server, sym, "FreeCashFlow", &body);
+
+    let row = Ticker::new(&timeseries_client(&server), sym)
+        .ttm_cashflow()
+        .await
+        .unwrap()
+        .expect("trailing row");
+
+    mock.assert();
+    assert_eq!(row.period, period);
+    assert_eq!(row.free_cash_flow, Some(free_cash_flow));
+    assert_eq!(row.operating_cashflow, Some(operating_cashflow));
+}
+
+#[tokio::test]
+async fn offline_ttm_statements_are_none_without_trailing_data() {
+    let sym = "NOTTM";
+    let body = r#"{"timeseries": {"result": [], "error": null}}"#;
+    let server = MockServer::start();
+    let income_mock = mock_trailing_timeseries(&server, sym, "NormalizedIncome", body);
+    let cashflow_mock = mock_trailing_timeseries(&server, sym, "FreeCashFlow", body);
+    let ticker = Ticker::new(&timeseries_client(&server), sym);
+
+    assert_eq!(ticker.ttm_income_stmt().await.unwrap(), None);
+    assert_eq!(ticker.ttm_cashflow().await.unwrap(), None);
+    income_mock.assert();
+    cashflow_mock.assert();
+}
+
 /* ---------------- earnings ---------------- */
 
 #[tokio::test]
