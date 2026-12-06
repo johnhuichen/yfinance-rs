@@ -89,6 +89,10 @@ async fn live_fundamentals_for_record() {
     let t7 = yfinance_rs::Ticker::new(&client, "GOOG");
     let _ = t7.income_stmt(None).await;
     let _ = t7.quarterly_income_stmt(None).await;
+    // GOOG's cash and short-term investments are several times its cash, so its balance
+    // sheets show `CashCashEquivalentsAndShortTermInvestments` is mapped on its own.
+    let _ = t7.balance_sheet(None).await;
+    let _ = t7.quarterly_balance_sheet(None).await;
 }
 
 #[tokio::test]

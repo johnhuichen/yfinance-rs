@@ -119,6 +119,64 @@
         ]
       },
       {
+        "annualStockBasedCompensation": [
+          {
+            "asOfDate": "2022-12-31",
+            "currencyCode": "USD",
+            "dataId": 26172,
+            "periodType": "12M",
+            "reportedValue": {
+              "fmt": "19.36B",
+              "raw": 19362000000.0
+            }
+          },
+          {
+            "asOfDate": "2023-12-31",
+            "currencyCode": "USD",
+            "dataId": 26172,
+            "periodType": "12M",
+            "reportedValue": {
+              "fmt": "22.46B",
+              "raw": 22460000000.0
+            }
+          },
+          {
+            "asOfDate": "2024-12-31",
+            "currencyCode": "USD",
+            "dataId": 26172,
+            "periodType": "12M",
+            "reportedValue": {
+              "fmt": "22.79B",
+              "raw": 22785000000.0
+            }
+          },
+          {
+            "asOfDate": "2025-12-31",
+            "currencyCode": "USD",
+            "dataId": 26172,
+            "periodType": "12M",
+            "reportedValue": {
+              "fmt": "24.95B",
+              "raw": 24953000000.0
+            }
+          }
+        ],
+        "meta": {
+          "symbol": [
+            "GOOGL"
+          ],
+          "type": [
+            "annualStockBasedCompensation"
+          ]
+        },
+        "timestamp": [
+          1672444800,
+          1703980800,
+          1735603200,
+          1767139200
+        ]
+      },
+      {
         "annualDepreciationAndAmortization": [
           {
             "asOfDate": "2022-12-31",
@@ -141,6 +199,64 @@
         },
         "timestamp": [
           1672444800
+        ]
+      },
+      {
+        "annualChangeInWorkingCapital": [
+          {
+            "asOfDate": "2022-12-31",
+            "currencyCode": "USD",
+            "dataId": 26053,
+            "periodType": "12M",
+            "reportedValue": {
+              "fmt": "-2.23B",
+              "raw": -2235000000.0
+            }
+          },
+          {
+            "asOfDate": "2023-12-31",
+            "currencyCode": "USD",
+            "dataId": 26053,
+            "periodType": "12M",
+            "reportedValue": {
+              "fmt": "-3.85B",
+              "raw": -3845000000.0
+            }
+          },
+          {
+            "asOfDate": "2024-12-31",
+            "currencyCode": "USD",
+            "dataId": 26053,
+            "periodType": "12M",
+            "reportedValue": {
+              "fmt": "-8.41B",
+              "raw": -8406000000.0
+            }
+          },
+          {
+            "asOfDate": "2025-12-31",
+            "currencyCode": "USD",
+            "dataId": 26053,
+            "periodType": "12M",
+            "reportedValue": {
+              "fmt": "618.00M",
+              "raw": 618000000.0
+            }
+          }
+        ],
+        "meta": {
+          "symbol": [
+            "GOOGL"
+          ],
+          "type": [
+            "annualChangeInWorkingCapital"
+          ]
+        },
+        "timestamp": [
+          1672444800,
+          1703980800,
+          1735603200,
+          1767139200
         ]
       },
       {
@@ -250,6 +366,64 @@
           ],
           "type": [
             "annualFreeCashFlow"
+          ]
+        },
+        "timestamp": [
+          1672444800,
+          1703980800,
+          1735603200,
+          1767139200
+        ]
+      },
+      {
+        "annualRepurchaseOfCapitalStock": [
+          {
+            "asOfDate": "2022-12-31",
+            "currencyCode": "USD",
+            "dataId": 26184,
+            "periodType": "12M",
+            "reportedValue": {
+              "fmt": "-59.30B",
+              "raw": -59296000000.0
+            }
+          },
+          {
+            "asOfDate": "2023-12-31",
+            "currencyCode": "USD",
+            "dataId": 26184,
+            "periodType": "12M",
+            "reportedValue": {
+              "fmt": "-61.50B",
+              "raw": -61504000000.0
+            }
+          },
+          {
+            "asOfDate": "2024-12-31",
+            "currencyCode": "USD",
+            "dataId": 26184,
+            "periodType": "12M",
+            "reportedValue": {
+              "fmt": "-62.22B",
+              "raw": -62222000000.0
+            }
+          },
+          {
+            "asOfDate": "2025-12-31",
+            "currencyCode": "USD",
+            "dataId": 26184,
+            "periodType": "12M",
+            "reportedValue": {
+              "fmt": "-45.71B",
+              "raw": -45709000000.0
+            }
+          }
+        ],
+        "meta": {
+          "symbol": [
+            "GOOGL"
+          ],
+          "type": [
+            "annualRepurchaseOfCapitalStock"
           ]
         },
         "timestamp": [

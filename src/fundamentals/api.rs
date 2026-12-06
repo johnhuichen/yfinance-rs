@@ -833,8 +833,10 @@ const fn empty_income_statement_row(period: ReportingPeriod) -> IncomeStatementR
 fn assign_income_statement_money(row: &mut IncomeStatementRow, field: &str, money: Option<Money>) {
     match field {
         "TotalRevenue" => row.total_revenue = money,
+        "CostOfRevenue" => row.cost_of_revenue = money,
         "GrossProfit" => row.gross_profit = money,
         "OperatingIncome" => row.operating_income = money,
+        "EBIT" => row.ebit = money,
         "NetIncome" => row.net_income = money,
         "NetIncomeFromContinuingOperations" => {
             row.net_income_from_continuing_operations = money;
@@ -888,8 +890,10 @@ pub(super) async fn income_statement(
 ) -> Result<YfResponse<Vec<IncomeStatementRow>>, YfError> {
     let keys = [
         "TotalRevenue",
+        "CostOfRevenue",
         "GrossProfit",
         "OperatingIncome",
+        "EBIT",
         "NetIncome",
         "NetIncomeFromContinuingOperations",
         "NormalizedIncome",
@@ -900,8 +904,10 @@ pub(super) async fn income_statement(
     ];
     let monetary_keys = [
         "TotalRevenue",
+        "CostOfRevenue",
         "GrossProfit",
         "OperatingIncome",
+        "EBIT",
         "NetIncome",
         "NetIncomeFromContinuingOperations",
         "NormalizedIncome",
@@ -966,6 +972,10 @@ fn assign_balance_sheet_money(row: &mut BalanceSheetRow, field: &str, money: Opt
         "CashAndCashEquivalents" => row.cash = money,
         "LongTermDebt" => row.long_term_debt = money,
         "CurrentDebt" => row.current_debt = money,
+        "TotalDebt" => row.total_debt = money,
+        "CashCashEquivalentsAndShortTermInvestments" => {
+            row.cash_and_short_term_investments = money;
+        }
         "CurrentAssets" => row.current_assets = money,
         "CurrentLiabilities" => row.current_liabilities = money,
         "AccountsReceivable" => row.accounts_receivable = money,
@@ -1010,6 +1020,8 @@ pub(super) async fn balance_sheet(
         "CashAndCashEquivalents",
         "LongTermDebt",
         "CurrentDebt",
+        "TotalDebt",
+        "CashCashEquivalentsAndShortTermInvestments",
         "OrdinarySharesNumber",
         "CurrentAssets",
         "CurrentLiabilities",
@@ -1027,6 +1039,8 @@ pub(super) async fn balance_sheet(
         "CashAndCashEquivalents",
         "LongTermDebt",
         "CurrentDebt",
+        "TotalDebt",
+        "CashCashEquivalentsAndShortTermInvestments",
         "CurrentAssets",
         "CurrentLiabilities",
         "AccountsReceivable",
@@ -1082,6 +1096,9 @@ fn assign_cashflow_money(row: &mut CashflowRow, field: &str, money: Option<Money
         "NetIncome" => row.net_income = money,
         "DepreciationAndAmortization" => row.depreciation_and_amortization = money,
         "CashDividendsPaid" => row.cash_dividends_paid = money,
+        "StockBasedCompensation" => row.stock_based_compensation = money,
+        "RepurchaseOfCapitalStock" => row.repurchase_of_capital_stock = money,
+        "ChangeInWorkingCapital" => row.change_in_working_capital = money,
         _ => {}
     }
 }
@@ -1100,6 +1117,9 @@ pub(super) async fn cashflow(
         "NetIncome",
         "DepreciationAndAmortization",
         "CashDividendsPaid",
+        "StockBasedCompensation",
+        "RepurchaseOfCapitalStock",
+        "ChangeInWorkingCapital",
     ];
     let endpoint_name = "cash_flow";
 

@@ -237,6 +237,42 @@
             "GOOG"
           ],
           "type": [
+            "trailingCostOfRevenue"
+          ]
+        },
+        "timestamp": [
+          1751241600,
+          1790726400
+        ],
+        "trailingCostOfRevenue": [
+          {
+            "asOfDate": "2025-06-30",
+            "currencyCode": "USD",
+            "dataId": 20013,
+            "periodType": "TTM",
+            "reportedValue": {
+              "fmt": "152.49B",
+              "raw": 152487000000.0
+            }
+          },
+          {
+            "asOfDate": "2026-09-30",
+            "currencyCode": "USD",
+            "dataId": 20013,
+            "periodType": "TTM",
+            "reportedValue": {
+              "fmt": "184.40B",
+              "raw": 184400000000.0
+            }
+          }
+        ]
+      },
+      {
+        "meta": {
+          "symbol": [
+            "GOOG"
+          ],
+          "type": [
             "trailingNormalizedIncome"
           ]
         },
@@ -407,6 +443,42 @@
             "reportedValue": {
               "fmt": "286.70B",
               "raw": 286698000000.0
+            }
+          }
+        ]
+      },
+      {
+        "meta": {
+          "symbol": [
+            "GOOG"
+          ],
+          "type": [
+            "trailingEBIT"
+          ]
+        },
+        "timestamp": [
+          1751241600,
+          1790726400
+        ],
+        "trailingEBIT": [
+          {
+            "asOfDate": "2025-06-30",
+            "currencyCode": "USD",
+            "dataId": 20189,
+            "periodType": "TTM",
+            "reportedValue": {
+              "fmt": "140.07B",
+              "raw": 140073000000.0
+            }
+          },
+          {
+            "asOfDate": "2026-09-30",
+            "currencyCode": "USD",
+            "dataId": 20189,
+            "periodType": "TTM",
+            "reportedValue": {
+              "fmt": "290.71B",
+              "raw": 290713000000.0
             }
           }
         ]

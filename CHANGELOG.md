@@ -16,6 +16,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   `DilutedAverageShares` series.
 - Cash flow statements now fill `cash_dividends_paid` from Yahoo's
   `CashDividendsPaid` series.
+- Income statements now fill `cost_of_revenue` from Yahoo's `CostOfRevenue`
+  series and `ebit` from Yahoo's `EBIT` series.
+- Balance sheets now fill `total_debt` from Yahoo's `TotalDebt` series and
+  `cash_and_short_term_investments` from Yahoo's
+  `CashCashEquivalentsAndShortTermInvestments` series.
+- Cash flow statements now fill `stock_based_compensation`,
+  `repurchase_of_capital_stock` and `change_in_working_capital` from Yahoo's
+  `StockBasedCompensation`, `RepurchaseOfCapitalStock` and
+  `ChangeInWorkingCapital` series, keeping Yahoo's signs.
 - `Ticker::ttm_income_stmt()` and `Ticker::ttm_cashflow()` return Yahoo's
   trailing-twelve-month row (the `trailing` timeseries prefix) for the latest
   trailing period, or `None` when Yahoo has no trailing data.

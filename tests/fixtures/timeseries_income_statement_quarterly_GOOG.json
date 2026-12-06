@@ -77,6 +77,75 @@
             "GOOG"
           ],
           "type": [
+            "quarterlyEBIT"
+          ]
+        },
+        "quarterlyEBIT": [
+          {
+            "asOfDate": "2025-09-30",
+            "currencyCode": "USD",
+            "dataId": 20189,
+            "periodType": "3M",
+            "reportedValue": {
+              "fmt": "44.13B",
+              "raw": 44130000000.0
+            }
+          },
+          {
+            "asOfDate": "2025-12-31",
+            "currencyCode": "USD",
+            "dataId": 20189,
+            "periodType": "3M",
+            "reportedValue": {
+              "fmt": "39.41B",
+              "raw": 39415000000.0
+            }
+          },
+          {
+            "asOfDate": "2026-03-31",
+            "currencyCode": "USD",
+            "dataId": 20189,
+            "periodType": "3M",
+            "reportedValue": {
+              "fmt": "77.94B",
+              "raw": 77945000000.0
+            }
+          },
+          {
+            "asOfDate": "2026-06-30",
+            "currencyCode": "USD",
+            "dataId": 20189,
+            "periodType": "3M",
+            "reportedValue": {
+              "fmt": "140.03B",
+              "raw": 140031000000.0
+            }
+          },
+          {
+            "asOfDate": "2026-09-30",
+            "currencyCode": "USD",
+            "dataId": 20189,
+            "periodType": "3M",
+            "reportedValue": {
+              "fmt": "33.32B",
+              "raw": 33322000000.0
+            }
+          }
+        ],
+        "timestamp": [
+          1759190400,
+          1767139200,
+          1774915200,
+          1782777600,
+          1790726400
+        ]
+      },
+      {
+        "meta": {
+          "symbol": [
+            "GOOG"
+          ],
+          "type": [
             "quarterlyGrossProfit"
           ]
         },
@@ -267,6 +336,75 @@
             "reportedValue": {
               "fmt": "8.37B",
               "raw": 8369000000.0
+            }
+          }
+        ],
+        "timestamp": [
+          1759190400,
+          1767139200,
+          1774915200,
+          1782777600,
+          1790726400
+        ]
+      },
+      {
+        "meta": {
+          "symbol": [
+            "GOOG"
+          ],
+          "type": [
+            "quarterlyCostOfRevenue"
+          ]
+        },
+        "quarterlyCostOfRevenue": [
+          {
+            "asOfDate": "2025-09-30",
+            "currencyCode": "USD",
+            "dataId": 20013,
+            "periodType": "3M",
+            "reportedValue": {
+              "fmt": "41.37B",
+              "raw": 41369000000.0
+            }
+          },
+          {
+            "asOfDate": "2025-12-31",
+            "currencyCode": "USD",
+            "dataId": 20013,
+            "periodType": "3M",
+            "reportedValue": {
+              "fmt": "45.77B",
+              "raw": 45767000000.0
+            }
+          },
+          {
+            "asOfDate": "2026-03-31",
+            "currencyCode": "USD",
+            "dataId": 20013,
+            "periodType": "3M",
+            "reportedValue": {
+              "fmt": "41.27B",
+              "raw": 41271000000.0
+            }
+          },
+          {
+            "asOfDate": "2026-06-30",
+            "currencyCode": "USD",
+            "dataId": 20013,
+            "periodType": "3M",
+            "reportedValue": {
+              "fmt": "45.94B",
+              "raw": 45943000000.0
+            }
+          },
+          {
+            "asOfDate": "2026-09-30",
+            "currencyCode": "USD",
+            "dataId": 20013,
+            "periodType": "3M",
+            "reportedValue": {
+              "fmt": "51.42B",
+              "raw": 51419000000.0
             }
           }
         ],
