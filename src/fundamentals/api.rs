@@ -1130,7 +1130,7 @@ pub(super) async fn cashflow(
             )
         {
             // In timeseries API, capex is negative for cash outflow.
-            if let Ok(free_cash_flow) = ocf.try_add(&capex) {
+            if let Ok(free_cash_flow) = &ocf + &capex {
                 let key = row.period.to_string();
                 ctx.repaired_data(
                     "cash_flow",
