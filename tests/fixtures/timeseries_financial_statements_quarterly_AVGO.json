@@ -1758,6 +1758,75 @@
         ]
       },
       {
+        "EQE13_3M": [
+          {
+            "asOfDate": "2025-07-31",
+            "currencyCode": "USD",
+            "dataIdV2": "EQE13",
+            "periodType": "3M",
+            "restatedValue": {
+              "fmt": "73.28B",
+              "raw": 73277000000.0
+            }
+          },
+          {
+            "asOfDate": "2025-10-31",
+            "currencyCode": "USD",
+            "dataIdV2": "EQE13",
+            "periodType": "3M",
+            "restatedValue": {
+              "fmt": "81.29B",
+              "raw": 81292000000.0
+            }
+          },
+          {
+            "asOfDate": "2026-01-31",
+            "currencyCode": "USD",
+            "dataIdV2": "EQE13",
+            "periodType": "3M",
+            "restatedValue": {
+              "fmt": "79.87B",
+              "raw": 79872000000.0
+            }
+          },
+          {
+            "asOfDate": "2026-04-30",
+            "currencyCode": "USD",
+            "dataIdV2": "EQE13",
+            "periodType": "3M",
+            "restatedValue": {
+              "fmt": "87.69B",
+              "raw": 87691000000.0
+            }
+          },
+          {
+            "asOfDate": "2026-07-31",
+            "currencyCode": "USD",
+            "dataIdV2": "EQE13",
+            "periodType": "3M",
+            "restatedValue": {
+              "fmt": "99.69B",
+              "raw": 99690000000.0
+            }
+          }
+        ],
+        "meta": {
+          "symbol": [
+            "AVGO"
+          ],
+          "type": [
+            "EQE13_3M"
+          ]
+        },
+        "timestamp": [
+          1753920000,
+          1761868800,
+          1769817600,
+          1777507200,
+          1785456000
+        ]
+      },
+      {
         "EQHP2_3M": [
           {
             "asOfDate": "2025-07-31",

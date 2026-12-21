@@ -185,7 +185,7 @@ fn mock_exact_types<'a>(server: &'a MockServer, symbol: &str, types: &str) -> ht
 }
 
 const INCOME_DATA_IDS: &str = "EQT07,EQ8Y4,EQ46Q,EQIEA,EQQWX,EQ7WE,EQVHZ,EQGH5,EQUVT,EQHQA,EQAKX,EQNHK,EQO2Y,EQYSV,EQF0Z,EQZU4,EQLYB,EQC28,EQDM0,EQYDI,EQ41Y,EQ2LG,EQWH1,EQYWG,EQTCY,EQFK8,EQAFC,EQ4ZG";
-const BALANCE_DATA_IDS: &str = "EQYZU,EQRG7,EQTCA,EQ1HC,EQVX1,EQWXW,EQW4W,EQJGY,EQIPG,EQRIO,EQCAM,EQGNO,EQVQ9,EQHUP,EQ7Y2,EQF4K,EQNFD,EQ4VM,EQBSX,EQ01L,EQ20R,EQZSD,EQDS8,EQ4YW,EQGV8,EQ5MV,EQOUC,EQDDR,EQHP2,EQH7L,EQMWL,EQ253,EQ7H7,EQA37,EQ15C,EQ07R,EQ5WT,EQH7Q,EQIZJ,EQYA3";
+const BALANCE_DATA_IDS: &str = "EQYZU,EQRG7,EQE13,EQ1HC,EQVX1,EQWXW,EQW4W,EQJGY,EQIPG,EQRIO,EQCAM,EQGNO,EQVQ9,EQHUP,EQ7Y2,EQF4K,EQNFD,EQ4VM,EQBSX,EQ01L,EQ20R,EQZSD,EQDS8,EQ4YW,EQGV8,EQ5MV,EQOUC,EQDDR,EQHP2,EQH7L,EQMWL,EQ253,EQ7H7,EQA37,EQ15C,EQ07R,EQ5WT,EQH7Q,EQIZJ,EQYA3";
 /// The cash flow statement's data IDs that the income statement doesn't read: net income
 /// (EQ7WE), D&A (EQ41Y) and stock-based compensation (EQ2LG) are in `INCOME_DATA_IDS`.
 const CASHFLOW_ONLY_DATA_IDS: &str = "EQ9RO,EQ7Q1,EQUZ0,EQJ61,EQQUA,EQB2X,EQXNQ,EQDIO,EQKUL,EQNTP,EQ7WB,EQADA,EQXQW,EQ2GM,EQX6C,EQR84";
@@ -687,7 +687,7 @@ async fn balance_sheet_maps_each_type_to_its_paft_field() {
     let body = timeseries_body(&[
         ("EQYZU_12M", &[(date, 1)]),
         ("EQRG7_12M", &[(date, 2)]),
-        ("EQTCA_12M", &[(date, 3)]),
+        ("EQE13_12M", &[(date, 3)]),
         ("EQWXW_12M", &[(date, 4)]),
         ("EQW4W_12M", &[(date, 5)]),
         ("EQJGY_12M", &[(date, 6)]),
@@ -738,6 +738,25 @@ async fn balance_sheet_maps_each_type_to_its_paft_field() {
     assert_eq!(row.common_stock_equity, Some(usd(22).into()));
     assert_eq!(row.minority_interest, Some(usd(23).into()));
     assert_eq!(row.retained_earnings, Some(usd(24).into()));
+}
+
+/// DIS FY 2025: Yahoo sends total equity (EQE13) 114.612B, which is the parent's equity
+/// (EQTCA) 109.869B plus minority interest (EQVX1) 4.743B. `total_equity` is the total.
+#[tokio::test]
+async fn total_equity_is_total_equity_not_the_parents_equity() {
+    let server = MockServer::start();
+    let date = "2025-09-30";
+    let body = timeseries_body(&[
+        ("EQE13_12M", &[(date, 114_612_000_000)]),
+        ("EQTCA_12M", &[(date, 109_869_000_000)]),
+        ("EQVX1_12M", &[(date, 4_743_000_000)]),
+    ]);
+
+    let rows = annual_balance_sheet(&server, "DISEQ", &body).await;
+
+    let row = &rows[0];
+    assert_eq!(row.total_equity, Some(usd(114_612_000_000).into()));
+    assert_eq!(row.minority_interest, Some(usd(4_743_000_000).into()));
 }
 
 fn schedule(parts: [Option<i64>; 7]) -> MaturitySchedule {

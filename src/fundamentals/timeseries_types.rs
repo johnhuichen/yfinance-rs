@@ -141,9 +141,9 @@ pub(super) mod balance {
     pub(in crate::fundamentals) const TOTAL_ASSETS: TimeseriesType = TimeseriesType("EQYZU");
     /// `TotalLiabilities`.
     pub(in crate::fundamentals) const TOTAL_LIABILITIES: TimeseriesType = TimeseriesType("EQRG7");
-    /// `EquityAttributableToParentStockholders`.
-    pub(in crate::fundamentals) const STOCKHOLDERS_EQUITY: TimeseriesType = TimeseriesType("EQTCA");
-    /// `CommonEquityBookValue`: stockholders' equity less preferred stock.
+    /// `TotalEquity`: equity attributable to the parent's stockholders plus minority interest.
+    pub(in crate::fundamentals) const TOTAL_EQUITY: TimeseriesType = TimeseriesType("EQE13");
+    /// `CommonEquityBookValue`: total equity less minority interest and preferred stock.
     pub(in crate::fundamentals) const COMMON_STOCK_EQUITY: TimeseriesType = TimeseriesType("EQ1HC");
     /// `NonControllingMinorityInterests`. Companies without minority interests have no rows.
     pub(in crate::fundamentals) const MINORITY_INTEREST: TimeseriesType = TimeseriesType("EQVX1");
@@ -204,7 +204,7 @@ pub(super) mod balance {
     pub(in crate::fundamentals) const MONETARY: [TimeseriesType; 24] = [
         TOTAL_ASSETS,
         TOTAL_LIABILITIES,
-        STOCKHOLDERS_EQUITY,
+        TOTAL_EQUITY,
         COMMON_STOCK_EQUITY,
         MINORITY_INTEREST,
         CASH,

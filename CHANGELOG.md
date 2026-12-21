@@ -43,6 +43,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
+- `total_equity` on the balance sheet comes from `TotalEquity` (EQE13), which includes
+  minority interest, instead of `EquityAttributableToParentStockholders` (EQTCA). In all
+  1,352 annual and quarterly periods checked where Yahoo sends both, EQE13 = EQTCA +
+  `minority_interest` (EQVX1). The fork no longer requests EQTCA. The EQE13 rows in the
+  recorded fixtures are derived as EQTCA + EQVX1, not recorded.
 - A quote without a `currency` code fails with `invalid snapshot currency: the
   quote has no currency`. Before, the reason read `currency unresolved`.
 - Statement rows hold each line item in its own type, from paft's new

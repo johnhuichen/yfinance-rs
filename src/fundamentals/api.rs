@@ -724,7 +724,7 @@ fn assign_balance_sheet_money(
     match series {
         balance::TOTAL_ASSETS => row.total_assets = money.map(Into::into),
         balance::TOTAL_LIABILITIES => row.total_liabilities = money.map(Into::into),
-        balance::STOCKHOLDERS_EQUITY => row.total_equity = money.map(Into::into),
+        balance::TOTAL_EQUITY => row.total_equity = money.map(Into::into),
         balance::COMMON_STOCK_EQUITY => row.common_stock_equity = money.map(Into::into),
         balance::MINORITY_INTEREST => row.minority_interest = money.map(Into::into),
         balance::CASH => row.cash = money.map(Into::into),
