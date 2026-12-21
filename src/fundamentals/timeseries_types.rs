@@ -289,6 +289,9 @@ pub(super) mod cashflow {
         TimeseriesType("EQ41Y");
     /// `CashDividendsPaid`.
     pub(in crate::fundamentals) const CASH_DIVIDENDS_PAID: TimeseriesType = TimeseriesType("EQQUA");
+    /// `CommonStockDividendsPaid`, a child of `CashDividendsPaid`.
+    pub(in crate::fundamentals) const COMMON_STOCK_DIVIDENDS_PAID: TimeseriesType =
+        TimeseriesType("EQ3FF");
     /// `StockBasedCompensationNonCashAdjustment`.
     pub(in crate::fundamentals) const STOCK_BASED_COMPENSATION: TimeseriesType =
         TimeseriesType("EQ2LG");
@@ -329,7 +332,7 @@ pub(super) mod cashflow {
     pub(in crate::fundamentals) const DILUTED_AFFO_PER_SHARE: TimeseriesType =
         TimeseriesType("EQR84");
 
-    pub(in crate::fundamentals) const MONETARY: [TimeseriesType; 18] = [
+    pub(in crate::fundamentals) const MONETARY: [TimeseriesType; 19] = [
         OPERATING_CASH_FLOW,
         OPERATING_CASH_FLOW_FROM_CONTINUING_OPERATIONS,
         CAPITAL_EXPENDITURE_CALCULATED,
@@ -337,6 +340,7 @@ pub(super) mod cashflow {
         NET_INCOME,
         DEPRECIATION_AND_AMORTIZATION,
         CASH_DIVIDENDS_PAID,
+        COMMON_STOCK_DIVIDENDS_PAID,
         STOCK_BASED_COMPENSATION,
         REPURCHASE_OF_CAPITAL_STOCK,
         CHANGE_IN_WORKING_CAPITAL,

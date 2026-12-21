@@ -8,6 +8,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- Statements fill `common_stock_dividends_paid` (EQ3FF,
+  `CommonStockDividendsPaid`, negative as sent for cash paid) for annual,
+  quarterly and TTM periods, in the same request as the others. It is the
+  common part of `cash_dividends_paid` (EQQUA), which also holds preferred
+  dividends. The line item type `CommonStockDividendsPaid` is re-exported from
+  the crate root.
+
 - Statements fill `diluted_net_income_common_stockholders` (EQEO0,
   `DilutedNetIncomeAvailableToCommonStockholders`, signed, negative for a loss)
   for annual, quarterly and TTM periods, in the same request as the others. It

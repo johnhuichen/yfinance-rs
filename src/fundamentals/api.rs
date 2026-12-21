@@ -861,6 +861,9 @@ fn assign_cashflow_money(row: &mut CashflowRow, series: TimeseriesType, money: O
             row.depreciation_and_amortization = money.map(Into::into)
         }
         cashflow::CASH_DIVIDENDS_PAID => row.cash_dividends_paid = money.map(Into::into),
+        cashflow::COMMON_STOCK_DIVIDENDS_PAID => {
+            row.common_stock_dividends_paid = money.map(Into::into)
+        }
         cashflow::STOCK_BASED_COMPENSATION => row.stock_based_compensation = money.map(Into::into),
         cashflow::REPURCHASE_OF_CAPITAL_STOCK => {
             row.repurchase_of_capital_stock = money.map(Into::into)
