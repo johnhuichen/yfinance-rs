@@ -1982,6 +1982,64 @@
         ]
       },
       {
+        "EQE13_12M": [
+          {
+            "asOfDate": "2022-12-31",
+            "currencyCode": "USD",
+            "dataIdV2": "EQE13",
+            "periodType": "12M",
+            "restatedValue": {
+              "fmt": "15.89B",
+              "raw": 15891000000.0
+            }
+          },
+          {
+            "asOfDate": "2023-12-31",
+            "currencyCode": "USD",
+            "dataIdV2": "EQE13",
+            "periodType": "12M",
+            "restatedValue": {
+              "fmt": "20.28B",
+              "raw": 20277000000.0
+            }
+          },
+          {
+            "asOfDate": "2024-12-31",
+            "currencyCode": "USD",
+            "dataIdV2": "EQE13",
+            "periodType": "12M",
+            "restatedValue": {
+              "fmt": "25.59B",
+              "raw": 25591000000.0
+            }
+          },
+          {
+            "asOfDate": "2025-12-31",
+            "currencyCode": "USD",
+            "dataIdV2": "EQE13",
+            "periodType": "12M",
+            "restatedValue": {
+              "fmt": "30.32B",
+              "raw": 30323000000.0
+            }
+          }
+        ],
+        "meta": {
+          "symbol": [
+            "PGR"
+          ],
+          "type": [
+            "EQE13_12M"
+          ]
+        },
+        "timestamp": [
+          1672444800,
+          1703980800,
+          1735603200,
+          1767139200
+        ]
+      },
+      {
         "EQHP2_12M": [
           {
             "asOfDate": "2022-12-31",

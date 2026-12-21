@@ -629,6 +629,9 @@ fn assign_income_statement_money(
         income::NET_INCOME_COMMON_STOCKHOLDERS => {
             row.net_income_common_stockholders = money.map(Into::into)
         }
+        income::DILUTED_NET_INCOME_COMMON_STOCKHOLDERS => {
+            row.diluted_net_income_common_stockholders = money.map(Into::into)
+        }
         income::NORMALIZED_INCOME => row.normalized_net_income = money.map(Into::into),
         income::TOTAL_UNUSUAL_ITEMS => row.total_unusual_items = money.map(Into::into),
         income::TAX_EFFECT_OF_UNUSUAL_ITEMS => {
@@ -641,6 +644,9 @@ fn assign_income_statement_money(
         }
         income::INCOME_FROM_ASSOCIATES_AND_JOINT_VENTURES => {
             row.income_from_associates_and_joint_ventures = money.map(Into::into);
+        }
+        income::FOREIGN_EXCHANGE_GAIN_LOSS => {
+            row.foreign_exchange_gain_loss = money.map(Into::into);
         }
         // Interest expense is `InterestExpenseNetOfCapitalizedInterest` when Yahoo sends it,
         // otherwise `InterestExpenseCostOfRevenue`, which banks report instead. The items arrive
@@ -721,7 +727,7 @@ fn assign_balance_sheet_money(
     match series {
         balance::TOTAL_ASSETS => row.total_assets = money.map(Into::into),
         balance::TOTAL_LIABILITIES => row.total_liabilities = money.map(Into::into),
-        balance::STOCKHOLDERS_EQUITY => row.total_equity = money.map(Into::into),
+        balance::TOTAL_EQUITY => row.total_equity = money.map(Into::into),
         balance::COMMON_STOCK_EQUITY => row.common_stock_equity = money.map(Into::into),
         balance::MINORITY_INTEREST => row.minority_interest = money.map(Into::into),
         balance::CASH => row.cash = money.map(Into::into),
@@ -842,6 +848,9 @@ fn process_balance_sheet_item(item: TimeseriesItem<'_, BalanceSheetRow>) {
 fn assign_cashflow_money(row: &mut CashflowRow, series: TimeseriesType, money: Option<Money>) {
     match series {
         cashflow::OPERATING_CASH_FLOW => row.operating_cashflow = money.map(Into::into),
+        cashflow::OPERATING_CASH_FLOW_FROM_CONTINUING_OPERATIONS => {
+            row.operating_cashflow_from_continuing_operations = money.map(Into::into);
+        }
         // Morningstar sends capital expenditure as a positive amount spent, stored as sent.
         cashflow::CAPITAL_EXPENDITURE_CALCULATED => {
             row.capital_expenditures = money.map(Into::into);
@@ -852,6 +861,9 @@ fn assign_cashflow_money(row: &mut CashflowRow, series: TimeseriesType, money: O
             row.depreciation_and_amortization = money.map(Into::into)
         }
         cashflow::CASH_DIVIDENDS_PAID => row.cash_dividends_paid = money.map(Into::into),
+        cashflow::COMMON_STOCK_DIVIDENDS_PAID => {
+            row.common_stock_dividends_paid = money.map(Into::into)
+        }
         cashflow::STOCK_BASED_COMPENSATION => row.stock_based_compensation = money.map(Into::into),
         cashflow::REPURCHASE_OF_CAPITAL_STOCK => {
             row.repurchase_of_capital_stock = money.map(Into::into)
@@ -870,6 +882,12 @@ fn assign_cashflow_money(row: &mut CashflowRow, series: TimeseriesType, money: O
         }
         cashflow::FOREIGN_EXCHANGE_GAIN_LOSS_ADJUSTMENT => {
             row.foreign_exchange_gain_loss_adjustment = money.map(Into::into);
+        }
+        cashflow::IRREGULAR_INCOME_ADJUSTMENT => {
+            row.irregular_income_adjustment = money.map(Into::into);
+        }
+        cashflow::ASSET_RETIREMENT_OBLIGATION_ACCRETION_ADJUSTMENT => {
+            row.asset_retirement_obligation_accretion_adjustment = money.map(Into::into);
         }
         cashflow::INCOME_TAXES_PAID => row.income_taxes_paid = money.map(Into::into),
         cashflow::DILUTED_AFFO => {

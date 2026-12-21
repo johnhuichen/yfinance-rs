@@ -8,6 +8,38 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- Statements fill `common_stock_dividends_paid` (EQ3FF,
+  `CommonStockDividendsPaid`, negative as sent for cash paid) for annual,
+  quarterly and TTM periods, in the same request as the others. It is the
+  common part of `cash_dividends_paid` (EQQUA), which also holds preferred
+  dividends. The line item type `CommonStockDividendsPaid` is re-exported from
+  the crate root.
+
+- Statements fill `diluted_net_income_common_stockholders` (EQEO0,
+  `DilutedNetIncomeAvailableToCommonStockholders`, signed, negative for a loss)
+  for annual, quarterly and TTM periods, in the same request as the others. It
+  is `net_income_common_stockholders` adjusted for assumed conversions, the
+  numerator of diluted EPS. The line item type
+  `DilutedNetIncomeCommonStockholders` is re-exported from the crate root.
+
+- Statements fill `operating_cashflow_from_continuing_operations`
+  (EQ7Q1, `NetCashFlowFromContinuingOperatingActivitiesIndirect`, as sent) for
+  annual, quarterly and TTM periods, in the same request as the others.
+  `operating_cashflow` (EQ9RO) also includes discontinued operations' cash. The
+  line item type `OperatingCashflowFromContinuingOperations` is re-exported
+  from the crate root.
+
+- Statements fill three more line items for annual, quarterly and TTM periods.
+  Income statement: `foreign_exchange_gain_loss` (EQLYB, `GainLossOnForeignExchange`,
+  a gain positive, a child of EQYSV in template N). Cash flow:
+  `irregular_income_adjustment` (EQADA, `IrregularIncomeLossNonCashAdjustment`,
+  an expense positive because it is added back to operating cash flow) and its
+  child `asset_retirement_obligation_accretion_adjustment` (EQXQW, as sent).
+  Values keep the sign Yahoo sends. The line item types
+  (`ForeignExchangeGainLoss`, `IrregularIncomeAdjustment`,
+  `AssetRetirementObligationAccretionAdjustment`) are re-exported from the
+  crate root.
+
 - Statements fill eight more line items for annual, quarterly and TTM periods,
   in the same request as the others. Income statement:
   `irregular_income_expenses` (EQO2Y, a gain positive and an expense negative),
@@ -25,6 +57,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
+- `total_equity` on the balance sheet comes from `TotalEquity` (EQE13), which includes
+  minority interest, instead of `EquityAttributableToParentStockholders` (EQTCA). In all
+  1,352 annual and quarterly periods checked where Yahoo sends both, EQE13 = EQTCA +
+  `minority_interest` (EQVX1). The fork no longer requests EQTCA. The EQE13 rows in the
+  recorded fixtures are derived as EQTCA + EQVX1, not recorded.
 - A quote without a `currency` code fails with `invalid snapshot currency: the
   quote has no currency`. Before, the reason read `currency unresolved`.
 - Statement rows hold each line item in its own type, from paft's new

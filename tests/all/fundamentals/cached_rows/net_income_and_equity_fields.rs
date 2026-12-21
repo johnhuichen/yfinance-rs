@@ -1,10 +1,13 @@
 //! Checks net income including non-controlling interests, net income available to common
-//! stockholders, minority interest, common stock equity and cash paid for acquisitions against
-//! the raw values in the fixtures recorded by `live_net_income_and_equity_statements_for_record`
-//! on 2026-12-13: every value the fork builds is the observation Yahoo sent for that data ID and
-//! `asOfDate`, with its sign and currency, and every field without an observation stays
-//! missing. DIS has minority interests, BAC preferred dividends and AVGO acquisitions; only
-//! GOOG's income statements were re-recorded.
+//! stockholders, total equity, minority interest, common stock equity and cash paid for
+//! acquisitions against the raw values in the fixtures recorded by
+//! `live_net_income_and_equity_statements_for_record` on 2026-12-13: every value the fork builds
+//! is the observation Yahoo sent for that data ID and `asOfDate`, with its sign and currency, and
+//! every field without an observation stays missing. The exception is EQE13 (total equity): the
+//! fixtures were recorded when the fork read EQTCA, so their EQE13 rows are derived as
+//! EQTCA + EQVX1 per `asOfDate` (the identity Yahoo's template holds), not recorded. DIS has
+//! minority interests, BAC preferred dividends and AVGO acquisitions; only GOOG's income
+//! statements were re-recorded.
 
 use std::collections::BTreeSet;
 
@@ -19,6 +22,7 @@ const INCOME_FIELDS: &[(&str, &str)] = &[
 const BALANCE_FIELDS: &[(&str, &str)] = &[
     ("minority_interest", "EQVX1"),
     ("common_stock_equity", "EQ1HC"),
+    ("total_equity", "EQE13"),
 ];
 
 const CASH_FLOW_FIELDS: &[(&str, &str)] = &[("purchase_of_business", "EQJ61")];

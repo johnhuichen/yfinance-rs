@@ -45,6 +45,10 @@ pub(super) mod income {
     /// preferred and other distributions.
     pub(in crate::fundamentals) const NET_INCOME_COMMON_STOCKHOLDERS: TimeseriesType =
         TimeseriesType("EQUVT");
+    /// `DilutedNetIncomeAvailableToCommonStockholders`: `NetIncomeAvailableToCommonStockholders`
+    /// adjusted for the assumed conversion of dilutive securities, the numerator of diluted EPS.
+    pub(in crate::fundamentals) const DILUTED_NET_INCOME_COMMON_STOCKHOLDERS: TimeseriesType =
+        TimeseriesType("EQEO0");
     /// `NormalizedIncome`, which Morningstar defines differently from Yahoo's old type.
     pub(in crate::fundamentals) const NORMALIZED_INCOME: TimeseriesType = TimeseriesType("EQHQA");
     /// `TotalUnusualItems`, positive for a one-off cost and negative for a one-off gain.
@@ -66,6 +70,10 @@ pub(super) mod income {
     /// child of `NetInvestmentIncome` in template N and a top-level line in templates B and I.
     pub(in crate::fundamentals) const INCOME_FROM_ASSOCIATES_AND_JOINT_VENTURES: TimeseriesType =
         TimeseriesType("EQZU4");
+    /// `GainLossOnForeignExchange`, a gain positive, a child of `NetInvestmentIncome` in
+    /// template N.
+    pub(in crate::fundamentals) const FOREIGN_EXCHANGE_GAIN_LOSS: TimeseriesType =
+        TimeseriesType("EQLYB");
     /// `InterestExpenseNetOfCapitalizedInterest`, negative as Yahoo sends it. Banks have no
     /// rows.
     pub(in crate::fundamentals) const INTEREST_EXPENSE: TimeseriesType = TimeseriesType("EQC28");
@@ -99,7 +107,7 @@ pub(super) mod income {
     pub(in crate::fundamentals) const DILUTED_AVERAGE_SHARES: TimeseriesType =
         TimeseriesType("EQAFC");
 
-    pub(in crate::fundamentals) const MONETARY: [TimeseriesType; 25] = [
+    pub(in crate::fundamentals) const MONETARY: [TimeseriesType; 27] = [
         TOTAL_REVENUE,
         COST_OF_REVENUE,
         GROSS_PROFIT,
@@ -109,6 +117,7 @@ pub(super) mod income {
         NET_INCOME_FROM_CONTINUING_OPERATIONS,
         NET_INCOME_INCLUDING_NONCONTROLLING_INTERESTS,
         NET_INCOME_COMMON_STOCKHOLDERS,
+        DILUTED_NET_INCOME_COMMON_STOCKHOLDERS,
         NORMALIZED_INCOME,
         TOTAL_UNUSUAL_ITEMS,
         TAX_EFFECT_OF_UNUSUAL_ITEMS,
@@ -116,6 +125,7 @@ pub(super) mod income {
         NET_INVESTMENT_INCOME,
         DIVIDEND_AND_INVESTMENT_INCOME,
         INCOME_FROM_ASSOCIATES_AND_JOINT_VENTURES,
+        FOREIGN_EXCHANGE_GAIN_LOSS,
         INTEREST_EXPENSE,
         INTEREST_EXPENSE_COST_OF_REVENUE,
         TAX_PROVISION,
@@ -136,9 +146,9 @@ pub(super) mod balance {
     pub(in crate::fundamentals) const TOTAL_ASSETS: TimeseriesType = TimeseriesType("EQYZU");
     /// `TotalLiabilities`.
     pub(in crate::fundamentals) const TOTAL_LIABILITIES: TimeseriesType = TimeseriesType("EQRG7");
-    /// `EquityAttributableToParentStockholders`.
-    pub(in crate::fundamentals) const STOCKHOLDERS_EQUITY: TimeseriesType = TimeseriesType("EQTCA");
-    /// `CommonEquityBookValue`: stockholders' equity less preferred stock.
+    /// `TotalEquity`: equity attributable to the parent's stockholders plus minority interest.
+    pub(in crate::fundamentals) const TOTAL_EQUITY: TimeseriesType = TimeseriesType("EQE13");
+    /// `CommonEquityBookValue`: total equity less minority interest and preferred stock.
     pub(in crate::fundamentals) const COMMON_STOCK_EQUITY: TimeseriesType = TimeseriesType("EQ1HC");
     /// `NonControllingMinorityInterests`. Companies without minority interests have no rows.
     pub(in crate::fundamentals) const MINORITY_INTEREST: TimeseriesType = TimeseriesType("EQVX1");
@@ -199,7 +209,7 @@ pub(super) mod balance {
     pub(in crate::fundamentals) const MONETARY: [TimeseriesType; 24] = [
         TOTAL_ASSETS,
         TOTAL_LIABILITIES,
-        STOCKHOLDERS_EQUITY,
+        TOTAL_EQUITY,
         COMMON_STOCK_EQUITY,
         MINORITY_INTEREST,
         CASH,
@@ -259,6 +269,10 @@ pub(super) mod cashflow {
 
     /// `CashFlowFromOperatingActivitiesIndirect`.
     pub(in crate::fundamentals) const OPERATING_CASH_FLOW: TimeseriesType = TimeseriesType("EQ9RO");
+    /// `NetCashFlowFromContinuingOperatingActivitiesIndirect`, as Yahoo sends it. Unlike
+    /// `OPERATING_CASH_FLOW` it leaves out the cash of discontinued operations.
+    pub(in crate::fundamentals) const OPERATING_CASH_FLOW_FROM_CONTINUING_OPERATIONS:
+        TimeseriesType = TimeseriesType("EQ7Q1");
     /// `CapitalExpenditureCalculated`, which Morningstar sends as a positive amount spent.
     pub(in crate::fundamentals) const CAPITAL_EXPENDITURE_CALCULATED: TimeseriesType =
         TimeseriesType("EQUZ0");
@@ -275,6 +289,9 @@ pub(super) mod cashflow {
         TimeseriesType("EQ41Y");
     /// `CashDividendsPaid`.
     pub(in crate::fundamentals) const CASH_DIVIDENDS_PAID: TimeseriesType = TimeseriesType("EQQUA");
+    /// `CommonStockDividendsPaid`, a child of `CashDividendsPaid`.
+    pub(in crate::fundamentals) const COMMON_STOCK_DIVIDENDS_PAID: TimeseriesType =
+        TimeseriesType("EQ3FF");
     /// `StockBasedCompensationNonCashAdjustment`.
     pub(in crate::fundamentals) const STOCK_BASED_COMPENSATION: TimeseriesType =
         TimeseriesType("EQ2LG");
@@ -299,6 +316,13 @@ pub(super) mod cashflow {
     /// `NetForeignExchangeGainLossNonCashAdjustment`, a child of EQDIO.
     pub(in crate::fundamentals) const FOREIGN_EXCHANGE_GAIN_LOSS_ADJUSTMENT: TimeseriesType =
         TimeseriesType("EQ7WB");
+    /// `IrregularIncomeLossNonCashAdjustment`, an expense positive as Yahoo sends it (added
+    /// back to operating cash flow).
+    pub(in crate::fundamentals) const IRREGULAR_INCOME_ADJUSTMENT: TimeseriesType =
+        TimeseriesType("EQADA");
+    /// `AccretionOfAssetRetirementObligationNonCashAdjustment`, as sent, a child of EQADA.
+    pub(in crate::fundamentals) const ASSET_RETIREMENT_OBLIGATION_ACCRETION_ADJUSTMENT:
+        TimeseriesType = TimeseriesType("EQXQW");
 
     /// `IncomeTaxPaidSupplemental`, negative for tax paid as Yahoo sends it.
     pub(in crate::fundamentals) const INCOME_TAXES_PAID: TimeseriesType = TimeseriesType("EQ2GM");
@@ -308,13 +332,15 @@ pub(super) mod cashflow {
     pub(in crate::fundamentals) const DILUTED_AFFO_PER_SHARE: TimeseriesType =
         TimeseriesType("EQR84");
 
-    pub(in crate::fundamentals) const MONETARY: [TimeseriesType; 15] = [
+    pub(in crate::fundamentals) const MONETARY: [TimeseriesType; 19] = [
         OPERATING_CASH_FLOW,
+        OPERATING_CASH_FLOW_FROM_CONTINUING_OPERATIONS,
         CAPITAL_EXPENDITURE_CALCULATED,
         PURCHASE_OF_BUSINESS,
         NET_INCOME,
         DEPRECIATION_AND_AMORTIZATION,
         CASH_DIVIDENDS_PAID,
+        COMMON_STOCK_DIVIDENDS_PAID,
         STOCK_BASED_COMPENSATION,
         REPURCHASE_OF_CAPITAL_STOCK,
         CHANGE_IN_WORKING_CAPITAL,
@@ -322,6 +348,8 @@ pub(super) mod cashflow {
         DIVIDEND_AND_INTEREST_INCOME_ADJUSTMENT,
         ASSOCIATES_AND_JOINT_VENTURES_ADJUSTMENT,
         FOREIGN_EXCHANGE_GAIN_LOSS_ADJUSTMENT,
+        IRREGULAR_INCOME_ADJUSTMENT,
+        ASSET_RETIREMENT_OBLIGATION_ACCRETION_ADJUSTMENT,
         INCOME_TAXES_PAID,
         DILUTED_AFFO,
     ];
