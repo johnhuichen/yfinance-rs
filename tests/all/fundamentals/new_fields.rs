@@ -184,12 +184,12 @@ fn mock_exact_types<'a>(server: &'a MockServer, symbol: &str, types: &str) -> ht
     })
 }
 
-const INCOME_DATA_IDS: &str = "EQT07,EQ8Y4,EQ46Q,EQIEA,EQQWX,EQ7WE,EQVHZ,EQGH5,EQUVT,EQHQA,EQAKX,EQNHK,EQO2Y,EQYSV,EQF0Z,EQZU4,EQC28,EQDM0,EQYDI,EQ41Y,EQ2LG,EQWH1,EQYWG,EQTCY,EQFK8,EQAFC,EQ4ZG";
+const INCOME_DATA_IDS: &str = "EQT07,EQ8Y4,EQ46Q,EQIEA,EQQWX,EQ7WE,EQVHZ,EQGH5,EQUVT,EQHQA,EQAKX,EQNHK,EQO2Y,EQYSV,EQF0Z,EQZU4,EQLYB,EQC28,EQDM0,EQYDI,EQ41Y,EQ2LG,EQWH1,EQYWG,EQTCY,EQFK8,EQAFC,EQ4ZG";
 const BALANCE_DATA_IDS: &str = "EQYZU,EQRG7,EQTCA,EQ1HC,EQVX1,EQWXW,EQW4W,EQJGY,EQIPG,EQRIO,EQCAM,EQGNO,EQVQ9,EQHUP,EQ7Y2,EQF4K,EQNFD,EQ4VM,EQBSX,EQ01L,EQ20R,EQZSD,EQDS8,EQ4YW,EQGV8,EQ5MV,EQOUC,EQDDR,EQHP2,EQH7L,EQMWL,EQ253,EQ7H7,EQA37,EQ15C,EQ07R,EQ5WT,EQH7Q,EQIZJ,EQYA3";
 /// The cash flow statement's data IDs that the income statement doesn't read: net income
 /// (EQ7WE), D&A (EQ41Y) and stock-based compensation (EQ2LG) are in `INCOME_DATA_IDS`.
 const CASHFLOW_ONLY_DATA_IDS: &str =
-    "EQ9RO,EQUZ0,EQJ61,EQQUA,EQB2X,EQXNQ,EQDIO,EQKUL,EQNTP,EQ7WB,EQ2GM,EQX6C,EQR84";
+    "EQ9RO,EQUZ0,EQJ61,EQQUA,EQB2X,EQXNQ,EQDIO,EQKUL,EQNTP,EQ7WB,EQADA,EQXQW,EQ2GM,EQX6C,EQR84";
 
 /// The `type` value of a request for `data_ids` of a period suffix, such as `12M`.
 fn requested_types(data_ids: &[&str], suffix: &str) -> String {
@@ -495,6 +495,7 @@ async fn income_statement_maps_each_type_to_its_paft_field() {
         ("EQYSV_12M", &[(date, 23)]),
         ("EQF0Z_12M", &[(date, 24)]),
         ("EQZU4_12M", &[(date, 25)]),
+        ("EQLYB_12M", &[(date, -26)]),
     ]);
 
     let rows = annual_income(&server, "INCOME", &body).await;
@@ -537,6 +538,8 @@ async fn income_statement_maps_each_type_to_its_paft_field() {
         row.income_from_associates_and_joint_ventures,
         Some(usd(25).into())
     );
+    // A foreign exchange gain is positive and a loss negative, as Yahoo sends it.
+    assert_eq!(row.foreign_exchange_gain_loss, Some(usd(-26).into()));
 }
 
 #[tokio::test]
@@ -923,6 +926,8 @@ async fn cashflow_maps_each_type_to_its_paft_field() {
         ("EQKUL_12M", &[(date, -13)]),
         ("EQNTP_12M", &[(date, -14)]),
         ("EQ7WB_12M", &[(date, 15)]),
+        ("EQADA_12M", &[(date, 16)]),
+        ("EQXQW_12M", &[(date, -17)]),
     ]);
 
     let rows = annual_cashflow(&server, "CASHFLOW", &body).await;
@@ -956,6 +961,12 @@ async fn cashflow_maps_each_type_to_its_paft_field() {
     assert_eq!(
         row.foreign_exchange_gain_loss_adjustment,
         Some(usd(15).into())
+    );
+    // An irregular expense is positive: it is added back to operating cash flow.
+    assert_eq!(row.irregular_income_adjustment, Some(usd(16).into()));
+    assert_eq!(
+        row.asset_retirement_obligation_accretion_adjustment,
+        Some(usd(-17).into())
     );
 }
 

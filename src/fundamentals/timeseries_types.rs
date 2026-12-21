@@ -66,6 +66,10 @@ pub(super) mod income {
     /// child of `NetInvestmentIncome` in template N and a top-level line in templates B and I.
     pub(in crate::fundamentals) const INCOME_FROM_ASSOCIATES_AND_JOINT_VENTURES: TimeseriesType =
         TimeseriesType("EQZU4");
+    /// `GainLossOnForeignExchange`, a gain positive, a child of `NetInvestmentIncome` in
+    /// template N.
+    pub(in crate::fundamentals) const FOREIGN_EXCHANGE_GAIN_LOSS: TimeseriesType =
+        TimeseriesType("EQLYB");
     /// `InterestExpenseNetOfCapitalizedInterest`, negative as Yahoo sends it. Banks have no
     /// rows.
     pub(in crate::fundamentals) const INTEREST_EXPENSE: TimeseriesType = TimeseriesType("EQC28");
@@ -99,7 +103,7 @@ pub(super) mod income {
     pub(in crate::fundamentals) const DILUTED_AVERAGE_SHARES: TimeseriesType =
         TimeseriesType("EQAFC");
 
-    pub(in crate::fundamentals) const MONETARY: [TimeseriesType; 25] = [
+    pub(in crate::fundamentals) const MONETARY: [TimeseriesType; 26] = [
         TOTAL_REVENUE,
         COST_OF_REVENUE,
         GROSS_PROFIT,
@@ -116,6 +120,7 @@ pub(super) mod income {
         NET_INVESTMENT_INCOME,
         DIVIDEND_AND_INVESTMENT_INCOME,
         INCOME_FROM_ASSOCIATES_AND_JOINT_VENTURES,
+        FOREIGN_EXCHANGE_GAIN_LOSS,
         INTEREST_EXPENSE,
         INTEREST_EXPENSE_COST_OF_REVENUE,
         TAX_PROVISION,
@@ -299,6 +304,13 @@ pub(super) mod cashflow {
     /// `NetForeignExchangeGainLossNonCashAdjustment`, a child of EQDIO.
     pub(in crate::fundamentals) const FOREIGN_EXCHANGE_GAIN_LOSS_ADJUSTMENT: TimeseriesType =
         TimeseriesType("EQ7WB");
+    /// `IrregularIncomeLossNonCashAdjustment`, an expense positive as Yahoo sends it (added
+    /// back to operating cash flow).
+    pub(in crate::fundamentals) const IRREGULAR_INCOME_ADJUSTMENT: TimeseriesType =
+        TimeseriesType("EQADA");
+    /// `AccretionOfAssetRetirementObligationNonCashAdjustment`, as sent, a child of EQADA.
+    pub(in crate::fundamentals) const ASSET_RETIREMENT_OBLIGATION_ACCRETION_ADJUSTMENT:
+        TimeseriesType = TimeseriesType("EQXQW");
 
     /// `IncomeTaxPaidSupplemental`, negative for tax paid as Yahoo sends it.
     pub(in crate::fundamentals) const INCOME_TAXES_PAID: TimeseriesType = TimeseriesType("EQ2GM");
@@ -308,7 +320,7 @@ pub(super) mod cashflow {
     pub(in crate::fundamentals) const DILUTED_AFFO_PER_SHARE: TimeseriesType =
         TimeseriesType("EQR84");
 
-    pub(in crate::fundamentals) const MONETARY: [TimeseriesType; 15] = [
+    pub(in crate::fundamentals) const MONETARY: [TimeseriesType; 17] = [
         OPERATING_CASH_FLOW,
         CAPITAL_EXPENDITURE_CALCULATED,
         PURCHASE_OF_BUSINESS,
@@ -322,6 +334,8 @@ pub(super) mod cashflow {
         DIVIDEND_AND_INTEREST_INCOME_ADJUSTMENT,
         ASSOCIATES_AND_JOINT_VENTURES_ADJUSTMENT,
         FOREIGN_EXCHANGE_GAIN_LOSS_ADJUSTMENT,
+        IRREGULAR_INCOME_ADJUSTMENT,
+        ASSET_RETIREMENT_OBLIGATION_ACCRETION_ADJUSTMENT,
         INCOME_TAXES_PAID,
         DILUTED_AFFO,
     ];

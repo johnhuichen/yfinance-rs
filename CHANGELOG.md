@@ -8,6 +8,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- Statements fill three more line items for annual, quarterly and TTM periods.
+  Income statement: `foreign_exchange_gain_loss` (EQLYB, `GainLossOnForeignExchange`,
+  a gain positive, a child of EQYSV in template N). Cash flow:
+  `irregular_income_adjustment` (EQADA, `IrregularIncomeLossNonCashAdjustment`,
+  an expense positive because it is added back to operating cash flow) and its
+  child `asset_retirement_obligation_accretion_adjustment` (EQXQW, as sent).
+  Values keep the sign Yahoo sends. The line item types
+  (`ForeignExchangeGainLoss`, `IrregularIncomeAdjustment`,
+  `AssetRetirementObligationAccretionAdjustment`) are re-exported from the
+  crate root.
+
 - Statements fill eight more line items for annual, quarterly and TTM periods,
   in the same request as the others. Income statement:
   `irregular_income_expenses` (EQO2Y, a gain positive and an expense negative),

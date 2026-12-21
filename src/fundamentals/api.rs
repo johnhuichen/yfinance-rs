@@ -642,6 +642,9 @@ fn assign_income_statement_money(
         income::INCOME_FROM_ASSOCIATES_AND_JOINT_VENTURES => {
             row.income_from_associates_and_joint_ventures = money.map(Into::into);
         }
+        income::FOREIGN_EXCHANGE_GAIN_LOSS => {
+            row.foreign_exchange_gain_loss = money.map(Into::into);
+        }
         // Interest expense is `InterestExpenseNetOfCapitalizedInterest` when Yahoo sends it,
         // otherwise `InterestExpenseCostOfRevenue`, which banks report instead. The items arrive
         // in any order.
@@ -870,6 +873,12 @@ fn assign_cashflow_money(row: &mut CashflowRow, series: TimeseriesType, money: O
         }
         cashflow::FOREIGN_EXCHANGE_GAIN_LOSS_ADJUSTMENT => {
             row.foreign_exchange_gain_loss_adjustment = money.map(Into::into);
+        }
+        cashflow::IRREGULAR_INCOME_ADJUSTMENT => {
+            row.irregular_income_adjustment = money.map(Into::into);
+        }
+        cashflow::ASSET_RETIREMENT_OBLIGATION_ACCRETION_ADJUSTMENT => {
+            row.asset_retirement_obligation_accretion_adjustment = money.map(Into::into);
         }
         cashflow::INCOME_TAXES_PAID => row.income_taxes_paid = money.map(Into::into),
         cashflow::DILUTED_AFFO => {
