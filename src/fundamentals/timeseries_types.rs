@@ -45,6 +45,10 @@ pub(super) mod income {
     /// preferred and other distributions.
     pub(in crate::fundamentals) const NET_INCOME_COMMON_STOCKHOLDERS: TimeseriesType =
         TimeseriesType("EQUVT");
+    /// `DilutedNetIncomeAvailableToCommonStockholders`: `NetIncomeAvailableToCommonStockholders`
+    /// adjusted for the assumed conversion of dilutive securities, the numerator of diluted EPS.
+    pub(in crate::fundamentals) const DILUTED_NET_INCOME_COMMON_STOCKHOLDERS: TimeseriesType =
+        TimeseriesType("EQEO0");
     /// `NormalizedIncome`, which Morningstar defines differently from Yahoo's old type.
     pub(in crate::fundamentals) const NORMALIZED_INCOME: TimeseriesType = TimeseriesType("EQHQA");
     /// `TotalUnusualItems`, positive for a one-off cost and negative for a one-off gain.
@@ -103,7 +107,7 @@ pub(super) mod income {
     pub(in crate::fundamentals) const DILUTED_AVERAGE_SHARES: TimeseriesType =
         TimeseriesType("EQAFC");
 
-    pub(in crate::fundamentals) const MONETARY: [TimeseriesType; 26] = [
+    pub(in crate::fundamentals) const MONETARY: [TimeseriesType; 27] = [
         TOTAL_REVENUE,
         COST_OF_REVENUE,
         GROSS_PROFIT,
@@ -113,6 +117,7 @@ pub(super) mod income {
         NET_INCOME_FROM_CONTINUING_OPERATIONS,
         NET_INCOME_INCLUDING_NONCONTROLLING_INTERESTS,
         NET_INCOME_COMMON_STOCKHOLDERS,
+        DILUTED_NET_INCOME_COMMON_STOCKHOLDERS,
         NORMALIZED_INCOME,
         TOTAL_UNUSUAL_ITEMS,
         TAX_EFFECT_OF_UNUSUAL_ITEMS,

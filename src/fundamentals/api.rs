@@ -629,6 +629,9 @@ fn assign_income_statement_money(
         income::NET_INCOME_COMMON_STOCKHOLDERS => {
             row.net_income_common_stockholders = money.map(Into::into)
         }
+        income::DILUTED_NET_INCOME_COMMON_STOCKHOLDERS => {
+            row.diluted_net_income_common_stockholders = money.map(Into::into)
+        }
         income::NORMALIZED_INCOME => row.normalized_net_income = money.map(Into::into),
         income::TOTAL_UNUSUAL_ITEMS => row.total_unusual_items = money.map(Into::into),
         income::TAX_EFFECT_OF_UNUSUAL_ITEMS => {

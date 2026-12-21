@@ -184,7 +184,7 @@ fn mock_exact_types<'a>(server: &'a MockServer, symbol: &str, types: &str) -> ht
     })
 }
 
-const INCOME_DATA_IDS: &str = "EQT07,EQ8Y4,EQ46Q,EQIEA,EQQWX,EQ7WE,EQVHZ,EQGH5,EQUVT,EQHQA,EQAKX,EQNHK,EQO2Y,EQYSV,EQF0Z,EQZU4,EQLYB,EQC28,EQDM0,EQYDI,EQ41Y,EQ2LG,EQWH1,EQYWG,EQTCY,EQFK8,EQAFC,EQ4ZG";
+const INCOME_DATA_IDS: &str = "EQT07,EQ8Y4,EQ46Q,EQIEA,EQQWX,EQ7WE,EQVHZ,EQGH5,EQUVT,EQEO0,EQHQA,EQAKX,EQNHK,EQO2Y,EQYSV,EQF0Z,EQZU4,EQLYB,EQC28,EQDM0,EQYDI,EQ41Y,EQ2LG,EQWH1,EQYWG,EQTCY,EQFK8,EQAFC,EQ4ZG";
 const BALANCE_DATA_IDS: &str = "EQYZU,EQRG7,EQE13,EQ1HC,EQVX1,EQWXW,EQW4W,EQJGY,EQIPG,EQRIO,EQCAM,EQGNO,EQVQ9,EQHUP,EQ7Y2,EQF4K,EQNFD,EQ4VM,EQBSX,EQ01L,EQ20R,EQZSD,EQDS8,EQ4YW,EQGV8,EQ5MV,EQOUC,EQDDR,EQHP2,EQH7L,EQMWL,EQ253,EQ7H7,EQA37,EQ15C,EQ07R,EQ5WT,EQH7Q,EQIZJ,EQYA3";
 /// The cash flow statement's data IDs that the income statement doesn't read: net income
 /// (EQ7WE), D&A (EQ41Y) and stock-based compensation (EQ2LG) are in `INCOME_DATA_IDS`.
@@ -490,6 +490,7 @@ async fn income_statement_maps_each_type_to_its_paft_field() {
         ("EQFK8_12M", &[(date, 19)]),
         ("EQGH5_12M", &[(date, 20)]),
         ("EQUVT_12M", &[(date, 21)]),
+        ("EQEO0_12M", &[(date, 27)]),
         ("EQO2Y_12M", &[(date, -22)]),
         ("EQYSV_12M", &[(date, 23)]),
         ("EQF0Z_12M", &[(date, 24)]),
@@ -529,6 +530,10 @@ async fn income_statement_maps_each_type_to_its_paft_field() {
         Some(usd(20).into())
     );
     assert_eq!(row.net_income_common_stockholders, Some(usd(21).into()));
+    assert_eq!(
+        row.diluted_net_income_common_stockholders,
+        Some(usd(27).into())
+    );
     // The irregular items keep Yahoo's sign: an expense is negative.
     assert_eq!(row.irregular_income_expenses, Some(usd(-22).into()));
     assert_eq!(row.net_investment_income, Some(usd(23).into()));

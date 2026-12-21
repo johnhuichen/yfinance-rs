@@ -8,6 +8,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- Statements fill `diluted_net_income_common_stockholders` (EQEO0,
+  `DilutedNetIncomeAvailableToCommonStockholders`, signed, negative for a loss)
+  for annual, quarterly and TTM periods, in the same request as the others. It
+  is `net_income_common_stockholders` adjusted for assumed conversions, the
+  numerator of diluted EPS. The line item type
+  `DilutedNetIncomeCommonStockholders` is re-exported from the crate root.
+
 - Statements fill `operating_cashflow_from_continuing_operations`
   (EQ7Q1, `NetCashFlowFromContinuingOperatingActivitiesIndirect`, as sent) for
   annual, quarterly and TTM periods, in the same request as the others.
