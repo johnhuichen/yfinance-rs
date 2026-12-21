@@ -188,8 +188,7 @@ const INCOME_DATA_IDS: &str = "EQT07,EQ8Y4,EQ46Q,EQIEA,EQQWX,EQ7WE,EQVHZ,EQGH5,E
 const BALANCE_DATA_IDS: &str = "EQYZU,EQRG7,EQTCA,EQ1HC,EQVX1,EQWXW,EQW4W,EQJGY,EQIPG,EQRIO,EQCAM,EQGNO,EQVQ9,EQHUP,EQ7Y2,EQF4K,EQNFD,EQ4VM,EQBSX,EQ01L,EQ20R,EQZSD,EQDS8,EQ4YW,EQGV8,EQ5MV,EQOUC,EQDDR,EQHP2,EQH7L,EQMWL,EQ253,EQ7H7,EQA37,EQ15C,EQ07R,EQ5WT,EQH7Q,EQIZJ,EQYA3";
 /// The cash flow statement's data IDs that the income statement doesn't read: net income
 /// (EQ7WE), D&A (EQ41Y) and stock-based compensation (EQ2LG) are in `INCOME_DATA_IDS`.
-const CASHFLOW_ONLY_DATA_IDS: &str =
-    "EQ9RO,EQUZ0,EQJ61,EQQUA,EQB2X,EQXNQ,EQDIO,EQKUL,EQNTP,EQ7WB,EQADA,EQXQW,EQ2GM,EQX6C,EQR84";
+const CASHFLOW_ONLY_DATA_IDS: &str = "EQ9RO,EQ7Q1,EQUZ0,EQJ61,EQQUA,EQB2X,EQXNQ,EQDIO,EQKUL,EQNTP,EQ7WB,EQADA,EQXQW,EQ2GM,EQX6C,EQR84";
 
 /// The `type` value of a request for `data_ids` of a period suffix, such as `12M`.
 fn requested_types(data_ids: &[&str], suffix: &str) -> String {
@@ -928,6 +927,7 @@ async fn cashflow_maps_each_type_to_its_paft_field() {
         ("EQ7WB_12M", &[(date, 15)]),
         ("EQADA_12M", &[(date, 16)]),
         ("EQXQW_12M", &[(date, -17)]),
+        ("EQ7Q1_12M", &[(date, 90)]),
     ]);
 
     let rows = annual_cashflow(&server, "CASHFLOW", &body).await;
@@ -967,6 +967,12 @@ async fn cashflow_maps_each_type_to_its_paft_field() {
     assert_eq!(
         row.asset_retirement_obligation_accretion_adjustment,
         Some(usd(-17).into())
+    );
+    // The continuing figure is its own series: it differs from the total by the cash of
+    // discontinued operations.
+    assert_eq!(
+        row.operating_cashflow_from_continuing_operations,
+        Some(usd(90).into())
     );
 }
 

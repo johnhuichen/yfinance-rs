@@ -23,13 +23,14 @@ pub use model::{
     NetIncomeCommonStockholders, NetIncomeFromContinuingOperations,
     NetIncomeIncludingNoncontrollingInterests, NetInterestIncome, NetInvestmentIncome,
     NetInvestmentIncomeAdjustment, NetPropertyPlantEquipment, NormalizedNetIncome,
-    OperatingCashflow, OperatingExpenses, OperatingIncome, OperatingLeaseMaturities,
-    OptionLineItemExt, OtherCurrentAssets, OtherCurrentLiabilities, PretaxIncome,
-    PurchaseOfBusiness, RepaymentOfDebt, RepurchaseOfCapitalStock, ResearchAndDevelopment,
-    RetainedEarnings, SellingGeneralAndAdministrative, ShareCount, SharesOutstanding,
-    StockBasedCompensation, TangibleBookValue, TaxEffectOfUnusualItems, TaxRate, TotalAssets,
-    TotalDebt, TotalEquity, TotalLiabilities, TotalRevenue, TotalUnusualItems, TreasuryShares,
-    TreasuryStock, WorkingCapital,
+    OperatingCashflow, OperatingCashflowFromContinuingOperations, OperatingExpenses,
+    OperatingIncome, OperatingLeaseMaturities, OptionLineItemExt, OtherCurrentAssets,
+    OtherCurrentLiabilities, PretaxIncome, PurchaseOfBusiness, RepaymentOfDebt,
+    RepurchaseOfCapitalStock, ResearchAndDevelopment, RetainedEarnings,
+    SellingGeneralAndAdministrative, ShareCount, SharesOutstanding, StockBasedCompensation,
+    TangibleBookValue, TaxEffectOfUnusualItems, TaxRate, TotalAssets, TotalDebt, TotalEquity,
+    TotalLiabilities, TotalRevenue, TotalUnusualItems, TreasuryShares, TreasuryStock,
+    WorkingCapital,
 };
 
 use crate::core::{CallOptions, YfClient, YfError};

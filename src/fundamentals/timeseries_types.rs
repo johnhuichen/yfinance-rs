@@ -264,6 +264,10 @@ pub(super) mod cashflow {
 
     /// `CashFlowFromOperatingActivitiesIndirect`.
     pub(in crate::fundamentals) const OPERATING_CASH_FLOW: TimeseriesType = TimeseriesType("EQ9RO");
+    /// `NetCashFlowFromContinuingOperatingActivitiesIndirect`, as Yahoo sends it. Unlike
+    /// `OPERATING_CASH_FLOW` it leaves out the cash of discontinued operations.
+    pub(in crate::fundamentals) const OPERATING_CASH_FLOW_FROM_CONTINUING_OPERATIONS:
+        TimeseriesType = TimeseriesType("EQ7Q1");
     /// `CapitalExpenditureCalculated`, which Morningstar sends as a positive amount spent.
     pub(in crate::fundamentals) const CAPITAL_EXPENDITURE_CALCULATED: TimeseriesType =
         TimeseriesType("EQUZ0");
@@ -320,8 +324,9 @@ pub(super) mod cashflow {
     pub(in crate::fundamentals) const DILUTED_AFFO_PER_SHARE: TimeseriesType =
         TimeseriesType("EQR84");
 
-    pub(in crate::fundamentals) const MONETARY: [TimeseriesType; 17] = [
+    pub(in crate::fundamentals) const MONETARY: [TimeseriesType; 18] = [
         OPERATING_CASH_FLOW,
+        OPERATING_CASH_FLOW_FROM_CONTINUING_OPERATIONS,
         CAPITAL_EXPENDITURE_CALCULATED,
         PURCHASE_OF_BUSINESS,
         NET_INCOME,

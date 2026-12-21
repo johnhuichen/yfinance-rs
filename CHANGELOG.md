@@ -8,6 +8,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- Statements fill `operating_cashflow_from_continuing_operations`
+  (EQ7Q1, `NetCashFlowFromContinuingOperatingActivitiesIndirect`, as sent) for
+  annual, quarterly and TTM periods, in the same request as the others.
+  `operating_cashflow` (EQ9RO) also includes discontinued operations' cash. The
+  line item type `OperatingCashflowFromContinuingOperations` is re-exported
+  from the crate root.
+
 - Statements fill three more line items for annual, quarterly and TTM periods.
   Income statement: `foreign_exchange_gain_loss` (EQLYB, `GainLossOnForeignExchange`,
   a gain positive, a child of EQYSV in template N). Cash flow:

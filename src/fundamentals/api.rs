@@ -845,6 +845,9 @@ fn process_balance_sheet_item(item: TimeseriesItem<'_, BalanceSheetRow>) {
 fn assign_cashflow_money(row: &mut CashflowRow, series: TimeseriesType, money: Option<Money>) {
     match series {
         cashflow::OPERATING_CASH_FLOW => row.operating_cashflow = money.map(Into::into),
+        cashflow::OPERATING_CASH_FLOW_FROM_CONTINUING_OPERATIONS => {
+            row.operating_cashflow_from_continuing_operations = money.map(Into::into);
+        }
         // Morningstar sends capital expenditure as a positive amount spent, stored as sent.
         cashflow::CAPITAL_EXPENDITURE_CALCULATED => {
             row.capital_expenditures = money.map(Into::into);
